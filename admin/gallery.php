@@ -3,26 +3,57 @@ declare(strict_types=1);
 require __DIR__ . '/_init.php';
 require_login();
 
+// Match identical stored files or identical decoded pixels, never merely similar cakes.
+function gallery_fingerprint(string $rel): ?string {
+    $path=ROOT.'/'.ltrim($rel,'/');
+    if (!is_file($path) || !is_readable($path)) return null;
+    $bytes=@file_get_contents($path); if ($bytes===false) return null;
+    $im=@imagecreatefromstring($bytes); if (!$im) return 'file:'.hash('sha256',$bytes);
+    $ctx=hash_init('sha256'); $w=imagesx($im); $h=imagesy($im);
+    hash_update($ctx,pack('NN',$w,$h));
+    if (!imageistruecolor($im)) imagepalettetotruecolor($im);
+    // Lossless PNG serialization normalizes file metadata and encoding.
+    ob_start(); imagepng($im,null,1); $pixels=ob_get_clean(); imagedestroy($im);
+    if (!is_string($pixels) || $pixels==='') return 'file:'.hash('sha256',$bytes);
+    hash_update($ctx,$pixels); return 'pixels:'.hash_final($ctx);
+}
+function gallery_cleanup_duplicates(): array {
+    $seen=[]; $removed=0;
+    foreach(q('SELECT id,image FROM gallery ORDER BY id ASC')->fetchAll() as $row){
+        $key=gallery_fingerprint((string)$row['image']); if($key===null) continue;
+        if(isset($seen[$key])) { q('DELETE FROM gallery WHERE id = ?',[(int)$row['id']]); $removed++; }
+        else $seen[$key]=true;
+    }
+    // Preserve underlying files: other menu items, stories or settings may reference them.
+    return [$seen,$removed];
+}
+
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
     $id = (int)($_POST['id'] ?? 0);
     switch ($_POST['action'] ?? '') {
         case 'upload':
-            $added = 0;
+            [$seen,$removed]=gallery_cleanup_duplicates();
+            $added = 0; $skipped=0;
             foreach (upload_list('photos') as $f) {
                 try {
-                    q('INSERT INTO gallery (image, caption, sort_order) VALUES (?, ?, ?)', [save_image($f), '', next_sort('gallery')]);
+                    $image=save_image($f);
+                    $key=gallery_fingerprint($image);
+                    if($key!==null && isset($seen[$key])) { delete_image($image); $skipped++; continue; }
+                    q('INSERT INTO gallery (image, caption, sort_order) VALUES (?, ?, ?)', [$image, '', next_sort('gallery')]);
+                    if($key!==null) $seen[$key]=true;
                     $added++;
                 } catch (RuntimeException $e) {
                     flash($f['name'] . ': ' . $e->getMessage(), 'err');
                 }
             }
-            if ($added) flash("$added photo(s) added to the gallery.");
+            if ($added || $skipped || $removed) flash("$added photo(s) added; $skipped duplicate(s) skipped; $removed existing duplicate(s) removed.");
             elseif (!upload_list('photos')) flash('Please choose at least one photo.', 'err');
             break;
         case 'delete':
             $row = q('SELECT * FROM gallery WHERE id = ?', [$id])->fetch();
-            if ($row) { delete_image($row['image']); q('DELETE FROM gallery WHERE id = ?', [$id]); }
+            if ($row) { q('DELETE FROM gallery WHERE id = ?', [$id]); }
             if (($_POST['ajax'] ?? '') === '1') {
                 header('Content-Type: application/json; charset=utf-8');
                 echo json_encode(['ok'=>true,'count'=>(int)q('SELECT COUNT(*) FROM gallery')->fetchColumn()]);
@@ -37,6 +68,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('gallery.php');
 }
 
+// Run cleanup on the live database when an authenticated administrator opens Gallery.
+[, $removed]=gallery_cleanup_duplicates();
+if($removed) flash("$removed duplicate photo(s) removed from Gallery.");
 $rows = q('SELECT * FROM gallery ORDER BY id DESC')->fetchAll();
 admin_header('Gallery', 'gallery.php');
 ?>
