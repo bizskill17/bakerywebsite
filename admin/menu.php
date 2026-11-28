@@ -165,7 +165,7 @@ if ($showForm):
   <p class="muted" id="menu-empty" hidden>No matching menu items.</p>
   <script>
   (()=>{const search=document.getElementById('menu-search'),category=document.getElementById('menu-category'),groups=[...document.querySelectorAll('[data-menu-group]')],total=document.getElementById('menu-total'),empty=document.getElementById('menu-empty');
-  function filter(){const query=search.value.trim().toLowerCase();let count=0;groups.forEach(g=>{let visible=0;const match=!category.value||category.value===g.dataset.menuGroup;g.querySelectorAll('[data-menu-item]').forEach(r=>{r.hidden=!(match&&r.dataset.name.toLowerCase().includes(query));if(!r.hidden)visible++});g.hidden=visible===0;g.querySelector('.group-count').textContent='('+visible+')';count+=visible});total.textContent=count+' menu item'+(count===1?'':'s');empty.hidden=count!==0}
+  function filter(){const query=search.value.trim().toLowerCase();let count=0;groups.forEach(g=>{let visible=0;const match=!category.value||category.value===g.dataset.menuGroup;g.querySelectorAll('[data-menu-item]').forEach(r=>{r.hidden=!(match&&r.dataset.name.toLowerCase().includes(query));if(!r.hidden)visible++});g.hidden=visible===0;g.querySelector('.group-count').textContent='('+visible+')';count+=visible});total.textContent=count+' Menu Item'+(count===1?'':'s');empty.hidden=count!==0}
   search.addEventListener('input',filter);category.addEventListener('change',filter);filter();
   })();
   </script>
