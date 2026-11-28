@@ -50,7 +50,7 @@ admin_header('Baking Stories', 'stories.php');
 <?php endif; ?>
 
 <style>
-.story-toolbar{display:flex;justify-content:flex-end;margin-bottom:16px}
+.story-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:16px}
 .story-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
 .story-tile{background:#fff;border:1px solid #edcbd7;border-radius:14px;padding:10px;min-width:0}
 .story-cover{position:relative;display:block;aspect-ratio:3/4;overflow:hidden;border-radius:9px;background:#fbe4ed}
@@ -69,8 +69,7 @@ admin_header('Baking Stories', 'stories.php');
 @media(min-width:1000px){.story-grid{grid-template-columns:repeat(auto-fill,minmax(200px,240px))}}
 @media(max-width:480px){.story-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.story-tile{padding:7px}.story-dialog{padding:18px}}
 </style>
-<div class="story-toolbar"><button type="button" class="btn" data-story-open="story-add">+ Add Story</button></div>
-<p class="story-count" style="margin:0 0 10px;text-align:left"><?= count($rows) ?> Baking <?= count($rows)===1?'Story':'Stories' ?></p>
+<div class="story-toolbar"><p class="story-count" style="margin:0;text-align:left"><?= count($rows) ?> Baking <?= count($rows)===1?'Story':'Stories' ?></p><button type="button" class="btn" data-story-open="story-add">+ Add Story</button></div>
 <div class="story-grid">
 <?php foreach($rows as $s): $sid=(int)$s['id']; $link=clean_link((string)$s['link']); ?>
   <article class="story-tile">
