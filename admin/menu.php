@@ -64,37 +64,73 @@ $showForm = isset($_GET['new']) || $editId || $errors;
 $item = $editId ? q('SELECT * FROM menu_items WHERE id = ?', [$editId])->fetch() : null;
 if ($errors) $item = array_merge($item ?: ['image' => ''], array_intersect_key($_POST, array_flip(['name', 'price', 'description','category','unit'])), ['available' => isset($_POST['available']) ? 1 : 0, 'active'=>isset($_POST['active'])?1:0, 'amount'=>$_POST['price']??'']);
 
-admin_header($showForm ? ($editId ? 'Edit menu item' : 'Add menu item') : 'Menu Items', 'menu.php');
+admin_header($showForm ? ($editId ? 'Edit Menu Item' : 'Add Menu Item') : 'Menu Items', 'menu.php');
 
 if ($showForm):
     $item ??= ['name' => '', 'price' => '', 'description' => '', 'image' => '', 'available' => 1, 'active'=>1, 'category'=>'Brownies','unit'=>'piece','amount'=>''];
 ?>
   <?php foreach ($errors as $e): ?><div class="alert err"><?= h($e) ?></div><?php endforeach; ?>
-  <form class="panel form" method="post" enctype="multipart/form-data">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="save">
-    <input type="hidden" name="id" value="<?= (int)$editId ?>">
-    <div class="form-cols">
-      <div class="photo-pick">
-        <img id="prev" src="<?= $item['image'] ? img($item['image']) : '' ?>" alt="" <?= $item['image'] ? '' : 'hidden' ?>>
-        <label class="btn ghost">Choose photo<input type="file" name="image" accept="image/*" data-preview="prev" hidden></label>
-        <small class="muted">Upload an authentic product photograph when available.</small>
+<style>
+.product-form{max-width:1050px;padding:24px}
+.product-form-grid{display:grid;grid-template-columns:minmax(180px,240px) minmax(0,1fr);gap:26px;align-items:start}
+.product-photo{border:1px solid #edcbd7;border-radius:12px;padding:14px;background:#fff8fa}
+.product-photo h2,.product-fields h2{color:#a90e4c;margin:0 0 14px;font-size:16px}
+.product-preview{position:relative;aspect-ratio:1;display:grid;place-items:center;border:1px dashed #e8b8ca;border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}
+.product-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.product-preview img[hidden]{display:none}
+.product-placeholder{display:grid;justify-items:center;gap:8px;color:#927480;font-size:12px;text-align:center;padding:8px}
+.product-placeholder svg{width:32px;height:32px;color:#c2185b;fill:none;stroke:currentColor;stroke-width:1.5}
+.product-photo .btn{width:100%;margin:0;cursor:pointer}
+.product-photo small{display:block;text-align:center;margin-top:8px;font-size:11px}
+.product-field-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+.product-field-grid label{min-width:0;margin-bottom:14px}
+.product-field-grid .wide{grid-column:1/-1}
+.product-field-grid input,.product-field-grid select{min-height:42px}
+.product-field-grid textarea{resize:vertical;min-height:80px}
+.product-status{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:2px}
+.product-status label{display:flex;flex-direction:row;align-items:center;gap:10px;border:1px solid #edcbd7;border-radius:10px;padding:12px;margin:0;cursor:pointer;font-size:13px}
+.product-status input{width:17px;height:17px;flex:none;accent-color:#c2185b}
+.product-form .form-actions{display:flex;justify-content:flex-end;gap:10px;border-top:1px solid #edcbd7;margin-top:22px;padding-top:16px}
+@media(max-width:700px){.product-form{padding:16px}.product-form-grid{grid-template-columns:1fr;gap:20px}.product-photo{max-width:280px;width:100%;margin:auto}}
+@media(max-width:440px){.product-field-grid,.product-status{grid-template-columns:1fr}.product-field-grid .wide{grid-column:auto}}
+</style>
+<form class="panel product-form" method="post" enctype="multipart/form-data">
+  <?= csrf_field() ?>
+  <input type="hidden" name="action" value="save">
+  <input type="hidden" name="id" value="<?= (int)$editId ?>">
+  <div class="product-form-grid">
+    <section class="product-photo">
+      <h2>Product Photo</h2>
+      <div class="product-preview">
+        <div class="product-placeholder"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m3 17 5-5 4 4 4-5 5 6"/></svg><span>No photo selected</span></div>
+        <img id="prev" <?= $item['image'] ? 'src="'.img($item['image']).'"' : 'hidden' ?> alt="Product photo preview">
       </div>
-      <div>
-        <label>Name*<input name="name" value="<?= h($item['name']) ?>" required maxlength="120" placeholder="e.g. Walnut Brownies"></label>
-        <label>Category*<input name="category" list="categories" required maxlength="100" value="<?= h($item['category'] ?? 'Brownies') ?>"><datalist id="categories"><?php foreach(array_unique(array_merge(catalogue_categories(),q('SELECT DISTINCT category FROM menu_items')->fetchAll(PDO::FETCH_COLUMN))) as $c): ?><option value="<?= h($c) ?>"><?php endforeach; ?></datalist></label>
-        <label>Selling price (₹)*<input type="number" min="0.01" max="99999999" step="0.01" name="price" value="<?= h($item['amount'] ?? '') ?>" required></label>
-        <label>Unit*<select name="unit"><?php foreach(['piece','cake','box','kg'] as $u): ?><option <?= ($item['unit']??'piece')===$u?'selected':'' ?>><?= h($u) ?></option><?php endforeach; ?></select></label>
-        <label class="check"><input type="checkbox" name="active" <?= ($item['active']??1)?'checked':'' ?>> Active on website</label>
-        <label>Short description <small class="muted">(optional)</small><textarea name="description" rows="3" placeholder="e.g. Fudgy, eggless, topped with roasted walnuts"><?= h($item['description']) ?></textarea></label>
-        <label class="check"><input type="checkbox" name="available" <?= $item['available'] ? 'checked' : '' ?>> Available to order (untick to show “Sold out”)</label>
+      <label class="btn ghost" for="product-image"><?= $item['image'] ? 'Change Photo' : 'Choose Photo' ?></label>
+      <input type="file" id="product-image" name="image" accept="image/*" data-preview="prev" hidden>
+      <small class="muted">JPG, PNG or WEBP · Optional</small>
+    </section>
+    <section class="product-fields">
+      <h2>Product Details</h2>
+      <div class="product-field-grid">
+        <label class="wide">Name *<input name="name" value="<?= h($item['name']) ?>" required maxlength="120" placeholder="e.g. Walnut Brownie"></label>
+        <label class="wide">Category *<input name="category" list="categories" required maxlength="100" value="<?= h($item['category'] ?? 'Brownies') ?>"><datalist id="categories"><?php foreach(array_unique(array_merge(catalogue_categories(),q('SELECT DISTINCT category FROM menu_items')->fetchAll(PDO::FETCH_COLUMN))) as $c): ?><option value="<?= h($c) ?>"><?php endforeach; ?></datalist></label>
+        <label>Selling Price (₹) *<input type="number" min="0.01" max="99999999" step="0.01" name="price" value="<?= h($item['amount'] ?? '') ?>" required placeholder="0.00"></label>
+        <label>Unit *<select name="unit"><?php foreach(['piece','cake','box','kg'] as $u): ?><option value="<?= h($u) ?>" <?= ($item['unit']??'piece')===$u?'selected':'' ?>><?= h($u==='kg'?'Kg':ucfirst($u)) ?></option><?php endforeach; ?></select></label>
+        <label class="wide">Short Description (Optional)<textarea name="description" rows="3" placeholder="Enter a short product description"><?= h($item['description']) ?></textarea></label>
       </div>
-    </div>
-    <div class="form-actions">
-      <button class="btn" type="submit">Save</button>
-      <a class="btn ghost" href="menu.php">Cancel</a>
-    </div>
-  </form>
+      <h2>Product Status</h2>
+      <div class="product-status">
+        <label><input type="checkbox" name="active" <?= ($item['active']??1)?'checked':'' ?>><span>Active on Website</span></label>
+        <label><input type="checkbox" name="available" <?= $item['available']?'checked':'' ?>><span>Available to Order</span></label>
+      </div>
+      <small class="muted" style="display:block;margin-top:8px">Uncheck Available to Order to display Sold Out.</small>
+    </section>
+  </div>
+  <div class="form-actions">
+    <a class="btn ghost" href="menu.php">Cancel</a>
+    <button class="btn" type="submit">Save</button>
+  </div>
+</form>
 <?php else:
     $rows = q('SELECT * FROM menu_items ORDER BY sort_order, id')->fetchAll();
     $groups=[];
