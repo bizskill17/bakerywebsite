@@ -3,31 +3,54 @@ declare(strict_types=1);
 require __DIR__ . '/_init.php';
 require_login();
 
-// Match identical stored files or identical decoded pixels, never merely similar cakes.
-function gallery_fingerprint(string $rel): ?string {
+// Compare normalized visual content, not filenames or JPEG encoding.
+function gallery_fingerprint(string $rel): ?array {
     $path=ROOT.'/'.ltrim($rel,'/');
     if (!is_file($path) || !is_readable($path)) return null;
     $bytes=@file_get_contents($path); if ($bytes===false) return null;
-    $im=@imagecreatefromstring($bytes); if (!$im) return 'file:'.hash('sha256',$bytes);
-    $ctx=hash_init('sha256'); $w=imagesx($im); $h=imagesy($im);
-    hash_update($ctx,pack('NN',$w,$h));
-    if (!imageistruecolor($im)) imagepalettetotruecolor($im);
-    // Lossless PNG serialization normalizes file metadata and encoding.
-    ob_start(); imagepng($im,null,1); $pixels=ob_get_clean(); imagedestroy($im);
-    if (!is_string($pixels) || $pixels==='') return 'file:'.hash('sha256',$bytes);
-    hash_update($ctx,$pixels); return 'pixels:'.hash_final($ctx);
+    $hash=hash('sha256',$bytes);
+    $im=@imagecreatefromstring($bytes); unset($bytes);
+    if (!$im) return ['hash'=>$hash,'ratio'=>0,'rgb'=>[]];
+    $w=imagesx($im); $h=imagesy($im);
+    $thumb=imagecreatetruecolor(32,32);
+    imagefill($thumb,0,0,imagecolorallocate($thumb,255,255,255));
+    imagecopyresampled($thumb,$im,0,0,0,0,32,32,$w,$h);
+    $rgb=[];
+    for($y=0;$y<32;$y++) for($x=0;$x<32;$x++){
+        $p=imagecolorat($thumb,$x,$y);
+        $rgb[]=($p>>16)&255; $rgb[]=($p>>8)&255; $rgb[]=$p&255;
+    }
+    imagedestroy($thumb); imagedestroy($im);
+    return ['hash'=>$hash,'ratio'=>$w/$h,'rgb'=>$rgb];
+}
+function gallery_is_duplicate(?array $candidate,array $seen): bool {
+    if($candidate===null) return false;
+    foreach($seen as $original){
+        if($candidate['hash']===$original['hash']) return true;
+        if(!$candidate['rgb'] || !$original['rgb']) continue;
+        if(abs(log($candidate['ratio']/$original['ratio']))>0.035) continue;
+        $sum=0; $large=0; $square=0; $n=count($candidate['rgb']);
+        for($i=0;$i<$n;$i++){
+            $d=abs($candidate['rgb'][$i]-$original['rgb'][$i]);
+            $sum+=$d; $square+=$d*$d; if($d>24)$large++;
+        }
+        // Conservative color and spatial similarity checks: tolerate JPEG noise
+        // and resizing, but not appreciable changes in photographic content.
+        if($sum/$n<=6 && sqrt($square/$n)<=11 && $large/$n<=0.035) return true;
+    }
+    return false;
 }
 function gallery_cleanup_duplicates(): array {
     $seen=[]; $removed=0;
     foreach(q('SELECT id,image FROM gallery ORDER BY id ASC')->fetchAll() as $row){
         $key=gallery_fingerprint((string)$row['image']); if($key===null) continue;
-        if(isset($seen[$key])) { q('DELETE FROM gallery WHERE id = ?',[(int)$row['id']]); $removed++; }
-        else $seen[$key]=true;
+        if(gallery_is_duplicate($key,$seen)) {
+            q('DELETE FROM gallery WHERE id = ?',[(int)$row['id']]); $removed++;
+        } else $seen[]=$key;
     }
-    // Preserve underlying files: other menu items, stories or settings may reference them.
+    // Keep underlying files untouched because menu items or stories can share them.
     return [$seen,$removed];
 }
-
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
@@ -40,9 +63,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 try {
                     $image=save_image($f);
                     $key=gallery_fingerprint($image);
-                    if($key!==null && isset($seen[$key])) { delete_image($image); $skipped++; continue; }
+                    if(gallery_is_duplicate($key,$seen)) { delete_image($image); $skipped++; continue; }
                     q('INSERT INTO gallery (image, caption, sort_order) VALUES (?, ?, ?)', [$image, '', next_sort('gallery')]);
-                    if($key!==null) $seen[$key]=true;
+                    if($key!==null) $seen[]=$key;
                     $added++;
                 } catch (RuntimeException $e) {
                     flash($f['name'] . ': ' . $e->getMessage(), 'err');
