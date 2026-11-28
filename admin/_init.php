@@ -54,7 +54,8 @@ function admin_header(string $title, string $active): void {
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title><?= h($title) ?> · Bliss Bites Admin</title>
 <link rel="icon" href="<?= img(setting('brand_logo') ?: 'images/favicon.svg') ?>">
-<link rel="stylesheet" href="admin.css?v=8"></head>
+<link rel="preload" href="../fonts/poppins-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="admin.css?v=8"><style>.sidenav a.side-logo{height:122px;min-height:122px;flex-shrink:0;justify-content:center}.sidenav a.side-logo img{display:block;width:150px;height:100px;object-fit:contain}.sidenav>a:not(.side-logo){min-height:40px;flex-shrink:0;line-height:20px}.sidenav>a svg{flex-shrink:0}.sidenav .user-box{flex-shrink:0}</style></head>
 <body>
 <?php readfile(dirname(__DIR__) . '/inc/icons.svg'); ?>
 <header class="topbar">
@@ -63,7 +64,7 @@ function admin_header(string $title, string $active): void {
 <div class="layout">
   <nav class="sidenav">
     <a class="side-logo" href="index.php" aria-label="Bliss Bites – dashboard">
-      <?php if (setting('brand_logo')): ?><img src="<?= img(setting('brand_logo')) ?>" alt="Bliss Bites by Nutan Jain" style="max-width:150px;max-height:110px;object-fit:contain"><?php else: ?><span class="a-logo-by">Bliss Bites by Nutan Jain</span><?php endif; ?>
+      <?php if (setting('brand_logo')): ?><img src="<?= img(setting('brand_logo')) ?>" alt="Bliss Bites by Nutan Jain" width="150" height="100"><?php else: ?><span class="a-logo-by">Bliss Bites by Nutan Jain</span><?php endif; ?>
     </a>
     <?php foreach ($nav as $file => [$label, $path]): ?>
       <a href="<?= $file ?>" class="<?= $active === $file ? 'active' : '' ?>">
