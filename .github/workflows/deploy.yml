@@ -81,6 +81,8 @@ jobs:
           set net:reconnect-interval-base 5
           set net:reconnect-interval-max 30
           mirror --reverse --verbose --parallel=2 --only-newer --overwrite --exclude '^\.git/' --exclude '^\.github/' --exclude '^\.gitignore$' --exclude '^README\.md$' --exclude '^config\.php$' --exclude '^uploads/.*\.jpg$' --exclude '^data/.*\.sqlite$' --exclude '^default\.php$' ./ ./
+          # Always refresh admin code regardless of FTP timestamp differences.
+          mirror --reverse --verbose --parallel=2 --transfer-all --overwrite ./admin/ ./admin/
           rm -r -f .git
           EOF
 
