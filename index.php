@@ -118,6 +118,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
  main>section{flex-shrink:0}
  main section[id]{scroll-margin-top:8px}
 @media(min-width:821px){.mobile-floating-actions{right:24px;bottom:20px;gap:6px;padding:5px 10px}.mobile-floating-actions>a{width:46px;height:46px}.mobile-floating-actions>a>svg,.mobile-floating-actions .cart-symbol svg{width:30px;height:30px}.mobile-floating-dock{height:90px}}
+@media(max-width:820px){.section.menu#menu{padding-bottom:10px}.section.menu#menu .catalogue-group:last-child{margin-bottom:0}.section.about#about{padding-top:18px}}
 </style>
 </head>
 <body id="top">
