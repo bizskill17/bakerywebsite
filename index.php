@@ -144,6 +144,20 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 .order-products #product-search{font-size:16px}
 }
 @media(max-width:350px){.order-products .order-summary-heading,.order-products .selected-order-row{grid-template-columns:minmax(0,1fr) 39px 40px 48px 27px;font-size:12px}.order-products .order-summary-heading{font-size:11px}.order-products .selected-order-row .remove-product{width:24px;height:24px}}
+@media(min-width:821px){
+.order-products .order-summary-heading,.order-products .selected-order-row{grid-template-columns:minmax(0,1fr) 90px 84px 110px 48px;gap:0;align-items:stretch;font-size:16px}
+.order-products .order-summary-heading{padding:0;border:1px solid #edc4d3;border-radius:8px 8px 0 0;font-size:14px}
+.order-products #selected-products:not(:empty){border:1px solid #edc4d3;border-top:0;border-radius:0 0 8px 8px;overflow:hidden;margin-top:-9px}
+.order-products .selected-order-row{padding:0;border-bottom:1px solid #edc4d3}
+.order-products .selected-order-row:last-child{border-bottom:0}
+.order-products .order-summary-heading>span,.order-products .selected-order-row>span{display:flex;align-items:center;min-width:0;padding:12px 10px;border-right:1px solid #edc4d3;overflow-wrap:anywhere;line-height:1.4}
+.order-products .order-summary-heading>span:last-child{border-right:0}
+.order-products .order-summary-heading>span:nth-child(2),.order-products .order-summary-heading>span:nth-child(4),.order-products .order-rate,.order-products .order-line-amount{justify-content:flex-end;font-variant-numeric:tabular-nums}
+.order-products .order-summary-heading>span:nth-child(3){justify-content:center}
+.order-products .selected-order-row input{align-self:center;width:calc(100% - 12px);min-width:0;height:40px;font-size:16px;padding:4px;margin:6px;text-align:center}
+.order-products .selected-order-row .remove-product{align-self:center;justify-self:center;width:32px;height:32px;font-size:18px}
+.order-products .order-product-name{font-weight:500}
+}
 </style>
 </head>
 <body id="top">
@@ -289,7 +303,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
           <form class="enquiry-form" method="post" action="enquiry.php">
             <div class="full order-products"><h3>What Would You Like?</h3>
             <label for="product-search" style="display:block">Select Product</label>
-            <div class="product-picker-row"><div class="product-combo"><input type="text" id="product-search" placeholder="Search or choose a product..." role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="product-results" autocomplete="off"><div id="product-results" role="listbox" hidden></div><select id="product-picker" hidden aria-hidden="true" tabindex="-1"><option value="">Choose a product</option>
+            <div class="product-picker-row"><div class="product-combo"><input type="text" id="product-search" placeholder="Search Product" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="product-results" autocomplete="off"><div id="product-results" role="listbox" hidden></div><select id="product-picker" hidden aria-hidden="true" tabindex="-1"><option value="">Choose a product</option>
             <?php foreach($groups as $category=>$items): ?><optgroup label="<?= h($category) ?>"><?php foreach($items as $m): if(!$m['available'] || $m['amount']===null) continue; ?><option value="<?= (int)$m['id'] ?>" data-price="<?= h($m['amount']) ?>" data-name="<?= h($m['name']) ?>"><?= h($m['name']) ?> — <?= h(catalogue_price($m)) ?></option><?php endforeach; ?></optgroup><?php endforeach; ?></select></div><button type="button" class="btn btn-primary" id="add-product">Add</button></div>
             <div class="order-summary-heading" id="order-summary-heading" hidden><span>Product</span><span>Rate</span><span>Qty</span><span>Amount</span><span aria-hidden="true"></span></div><div id="selected-products"></div>
             <div class="order-total" hidden>Total <span id="order-total-count"></span>: ₹<span id="order-total">0</span></div>
@@ -324,7 +338,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 
 
 <script src="js/main.js?v=3"></script>
-<script>(()=>{const field=document.getElementById("product-search");if(!field)return;const mq=matchMedia("(max-width:820px)");const update=()=>{field.placeholder=mq.matches?"Search Product":"Search or choose a product..."};update();mq.addEventListener?.("change",update)})();</script>
+<script>(()=>{const field=document.getElementById("product-search");if(!field)return;const mq=matchMedia("(max-width:820px)");const update=()=>{field.placeholder="Search Product"};update();mq.addEventListener?.("change",update)})();</script>
 <script>
 (()=>{const main=document.querySelector("main");if(!main)return;document.querySelectorAll('a[href="#top"]').forEach(a=>a.addEventListener("click",()=>main.scrollTo({top:0,behavior:"smooth"})));main.addEventListener("scroll",()=>{if(main.scrollTop<40){document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#top"));}},{passive:true});})();
 </script>
