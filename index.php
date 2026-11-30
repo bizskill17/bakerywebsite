@@ -95,10 +95,10 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 .cart-symbol{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none}.cart-count{position:absolute;top:-10px;right:-11px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fff;color:#c2185b;font-size:11px;font-weight:700;line-height:1;box-sizing:border-box}.cart-count[hidden]{display:none!important}.site-header .btn-order{width:46px;height:46px;padding:0;min-width:46px;justify-content:center;border-radius:50%}.site-header .header-actions>a.icon-btn,.site-header .header-actions>a.btn-order{width:46px;height:46px;min-width:46px;padding:0;align-items:center;justify-content:center;border-radius:50%}.site-header .header-actions>a.icon-btn>svg,.site-header .header-actions .cart-symbol svg{width:30px;height:30px;flex:none;display:block}@media(max-width:820px){.site-header .header-actions>a.icon-btn{width:34px;height:40px;min-width:34px}.site-header .header-actions>a.icon-btn>svg,.site-header .header-actions .cart-symbol svg{width:26px;height:26px}.site-header .header-inner>.header-actions{gap:6px!important}}.btn-order .cart-symbol:has(.cart-count:not([hidden])){margin-right:0}.mobile-cart .cart-count{background:#c2185b;color:#fff}.site-header [data-cart-link]{background:transparent;color:var(--pink,#c2185b);box-shadow:none;border:1px solid transparent}.site-header [data-cart-link].cart-active{background:#c2185b;color:#fff;border-color:#c2185b;box-shadow:0 4px 12px #c2185b40}.site-header [data-cart-link].cart-active .cart-count{background:#fff;color:#c2185b}.site-header [data-cart-link]:focus-visible{outline:2px solid #c2185b;outline-offset:3px}.mobile-cart{display:none!important}@media(max-width:820px){.site-header .header-actions .mobile-cart{display:inline-flex!important}.site-header .header-inner>.header-actions{gap:12px}}
 
 /* Mobile floating actions: outside sticky header to keep viewport positioning stable. */
-.mobile-floating-actions{display:none}
+.mobile-floating-actions,.mobile-floating-dock{display:none}
 @media(max-width:820px){
  .site-header .header-inner>.header-actions{display:none!important}
- .mobile-floating-actions{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:6px;padding:6px 9px;background:#fff;border:1px solid #f0d0dc;border-radius:999px;box-shadow:0 5px 22px #84244e30}
+ .mobile-floating-actions{position:fixed;right:15px;bottom:calc(15px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:3px;padding:4px 8px;background:#fff;border:1px solid #f0d0dc;border-radius:999px;box-shadow:0 5px 22px #84244e30}
  .mobile-floating-actions>a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;color:#c2185b;text-decoration:none}
  .mobile-floating-actions>a>svg,.mobile-floating-actions .cart-symbol svg{width:27px;height:27px;display:block;flex:none}
  .mobile-floating-actions .floating-whatsapp{color:#159b51}
@@ -107,7 +107,17 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
  .mobile-floating-actions .cart-count{top:-6px;right:-7px;background:#c2185b;color:#fff;border:1px solid #fff}
  .mobile-floating-actions .cart-active .cart-count{background:#fff;color:#c2185b;border-color:#c2185b}
  .mobile-floating-actions a:focus-visible{outline:2px solid #c2185b;outline-offset:2px}
- main{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+ .site-header .header-inner{min-height:90px}
+ .site-header .header-inner>.logo .brand-original{max-width:100px;max-height:76px;width:auto;height:auto}
+ .hero.hero-showcase .hero-copy{padding-inline:12px}
+ .hero-showcase .showcase-tag{max-width:100%;overflow-wrap:break-word}
+ body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+ .site-header{flex:none}
+ main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-behavior:smooth;padding-bottom:12px}
+ .mobile-floating-dock{display:block;flex:none;height:calc(83px + env(safe-area-inset-bottom,0px));background:var(--bg,#fcf3f6)}
+ main>section{flex-shrink:0}
+ main section[id]{scroll-margin-top:8px}
+
 }
 </style>
 </head>
@@ -280,6 +290,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
   </section>
 </main>
 
+<div class="mobile-floating-dock" aria-hidden="true"></div>
 <div class="mobile-floating-actions" role="navigation" aria-label="Quick actions">
   <a href="<?= h($ig) ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></a>
   <a class="floating-whatsapp" href="<?= h($wa) ?>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
