@@ -94,9 +94,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 @media(max-width:820px){.site-header .header-inner{position:relative;justify-content:flex-end;gap:12px;min-height:80px}.site-header .header-inner>.menu-toggle{display:none!important}.site-header .drawer{display:none!important}.site-header .header-inner>.header-actions{order:2;flex:none;margin:0;gap:14px}.site-header .header-inner>.logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;flex:none}.site-header .header-inner>.logo .brand-original{max-width:70px;max-height:60px;display:block}.site-header .header-inner>.logo .logo-by{max-width:90px;font-size:.72rem;line-height:1.2}}@media(max-width:420px){.site-header .header-inner>.header-actions{gap:3px!important}.site-header .header-actions>a.icon-btn{width:30px;min-width:30px}.site-header .header-inner>.logo .brand-original{max-width:58px}}@media(max-width:350px){.site-header .header-actions>a.icon-btn{width:27px;min-width:27px}.site-header .header-inner>.header-actions{gap:1px!important}.site-header .header-inner>.logo .brand-original{max-width:48px}}
 .cart-symbol{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none}.cart-count{position:absolute;top:-10px;right:-11px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fff;color:#c2185b;font-size:11px;font-weight:700;line-height:1;box-sizing:border-box}.cart-count[hidden]{display:none!important}.site-header .btn-order{width:46px;height:46px;padding:0;min-width:46px;justify-content:center;border-radius:50%}.site-header .header-actions>a.icon-btn,.site-header .header-actions>a.btn-order{width:46px;height:46px;min-width:46px;padding:0;align-items:center;justify-content:center;border-radius:50%}.site-header .header-actions>a.icon-btn>svg,.site-header .header-actions .cart-symbol svg{width:30px;height:30px;flex:none;display:block}@media(max-width:820px){.site-header .header-actions>a.icon-btn{width:34px;height:40px;min-width:34px}.site-header .header-actions>a.icon-btn>svg,.site-header .header-actions .cart-symbol svg{width:26px;height:26px}.site-header .header-inner>.header-actions{gap:6px!important}}.btn-order .cart-symbol:has(.cart-count:not([hidden])){margin-right:0}.mobile-cart .cart-count{background:#c2185b;color:#fff}.site-header [data-cart-link]{background:transparent;color:var(--pink,#c2185b);box-shadow:none;border:1px solid transparent}.site-header [data-cart-link].cart-active{background:#c2185b;color:#fff;border-color:#c2185b;box-shadow:0 4px 12px #c2185b40}.site-header [data-cart-link].cart-active .cart-count{background:#fff;color:#c2185b}.site-header [data-cart-link]:focus-visible{outline:2px solid #c2185b;outline-offset:3px}.mobile-cart{display:none!important}@media(max-width:820px){.site-header .header-actions .mobile-cart{display:inline-flex!important}.site-header .header-inner>.header-actions{gap:12px}}
 
-/* Mobile floating actions: outside sticky header to keep viewport positioning stable. */
-.mobile-floating-actions,.mobile-floating-dock{display:none}
-@media(max-width:820px){
+/* Floating actions on all screen sizes, outside the sticky header. */
  .site-header .header-inner>.header-actions{display:none!important}
  .mobile-floating-actions{position:fixed;right:15px;bottom:calc(15px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:3px;padding:4px 8px;background:#fff;border:1px solid #f0d0dc;border-radius:999px;box-shadow:0 5px 22px #84244e30}
  .mobile-floating-actions>a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;color:#c2185b;text-decoration:none}
@@ -107,18 +105,19 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
  .mobile-floating-actions .cart-count{top:-6px;right:-7px;background:#c2185b;color:#fff;border:1px solid #fff}
  .mobile-floating-actions .cart-active .cart-count{background:#fff;color:#c2185b;border-color:#c2185b}
  .mobile-floating-actions a:focus-visible{outline:2px solid #c2185b;outline-offset:2px}
+@media(max-width:820px){
  .site-header .header-inner{min-height:90px}
  .site-header .header-inner>.logo .brand-original{max-width:100px;max-height:76px;width:auto;height:auto}
  .hero.hero-showcase .hero-copy{padding-inline:12px}
  .hero-showcase .showcase-tag{max-width:100%;overflow-wrap:break-word}
+}
  body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
  .site-header{flex:none}
  main{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scroll-behavior:smooth;padding-bottom:12px}
  .mobile-floating-dock{display:block;flex:none;height:calc(83px + env(safe-area-inset-bottom,0px));background:var(--bg,#fcf3f6)}
  main>section{flex-shrink:0}
  main section[id]{scroll-margin-top:8px}
-
-}
+@media(min-width:821px){.mobile-floating-actions{right:24px;bottom:20px;gap:6px;padding:5px 10px}.mobile-floating-actions>a{width:46px;height:46px}.mobile-floating-actions>a>svg,.mobile-floating-actions .cart-symbol svg{width:30px;height:30px}.mobile-floating-dock{height:90px}}
 </style>
 </head>
 <body id="top">
@@ -308,6 +307,9 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 
 
 <script src="js/main.js?v=3"></script>
+<script>
+(()=>{const main=document.querySelector("main");if(!main)return;document.querySelectorAll('a[href="#top"]').forEach(a=>a.addEventListener("click",()=>main.scrollTo({top:0,behavior:"smooth"})));main.addEventListener("scroll",()=>{if(main.scrollTop<40){document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#top"));}},{passive:true});})();
+</script>
 <script>
 (()=>{const picker=document.getElementById('product-picker'),box=document.getElementById('selected-products'),total=document.getElementById('order-total');const selected=new Map();const products=new Map(picker?[...picker.options].filter(o=>o.value).map(o=>[o.value,{label:o.textContent,price:Number(o.dataset.price)}]):[]);function syncCards(){document.querySelectorAll('[data-qty-id]').forEach(c=>{const q=selected.get(c.dataset.qtyId)||0;c.hidden=q===0;c.previousElementSibling.hidden=q>0;c.querySelector('output').textContent=q;c.querySelector('[data-qty-change="1"]').disabled=q>=999})}function calc(){syncCards();const count=[...selected.values()].reduce((sum,q)=>sum+q,0);document.querySelectorAll('[data-cart-count]').forEach(b=>{b.textContent=count;b.hidden=count===0});document.querySelectorAll('[data-cart-link]').forEach(a=>{a.classList.toggle('cart-active',count>0);a.setAttribute('aria-label',count?'Cart, '+count+' items':'Cart')});if(total)total.closest('.order-total').hidden=selected.size===0;if(total)total.textContent=[...selected].reduce((s,[id,q])=>s+products.get(id).price*q,0).toLocaleString('en-IN',{maximumFractionDigits:2})}
 function render(){if(!box)return;box.replaceChildren();for(const [id,q] of selected){const row=document.createElement('div');row.className='order-group selected-order-row';const label=document.createElement('span');label.textContent=products.get(id).label;const input=document.createElement('input');input.type='number';input.min='1';input.max='999';input.step='1';input.required=true;input.name='products['+id+']';input.value=q;input.setAttribute('aria-label','Quantity for '+products.get(id).label);input.addEventListener('input',()=>{selected.set(id,Math.min(999,Math.max(1,Number(input.value)||1)));calc()});const remove=document.createElement('button');remove.type='button';remove.className='btn btn-outline remove-product';remove.textContent='×';remove.setAttribute('aria-label','Remove '+products.get(id).label);remove.onclick=()=>{selected.delete(id);render()};row.append(label,input,remove);box.append(row)}calc()}
