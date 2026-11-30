@@ -160,7 +160,6 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
     <div class="container hero-inner"><div class="hero-copy">
       <span class="heart-rule" aria-hidden="true"><svg><use href="#i-heart"/></svg></span>
       <h1 class="showcase-tag"><?= h(setting('hero_tagline')) ?> <svg class="ic-heart" aria-hidden="true"><use href="#i-heart"/></svg></h1>
-      <a href="#menu" class="btn btn-primary">Explore Our Menu <svg><use href="#i-arrow"/></svg></a>
     </div></div>
   </section>
 
@@ -174,7 +173,6 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
   <section class="section menu" id="menu">
     <div class="container">
       <h2 class="section-title"><svg class="desktop-only"><use href="#i-cake"/></svg>Our Menu</h2>
-      <div class="catalogue-tabs" aria-label="Product categories"><button type="button" data-filter="all" aria-pressed="true">All</button><?php foreach($groups as $category=>$items): ?><button type="button" data-filter="<?= h($category) ?>" aria-pressed="false"><?= h($category) ?></button><?php endforeach; ?></div>
       <?php foreach($groups as $category=>$items): ?>
       <div class="catalogue-group" data-category="<?= h($category) ?>"><h3><?= h($category) ?></h3><div class="catalogue-list">
       <?php foreach($items as $m): ?><article class="catalogue-item">
@@ -293,7 +291,7 @@ function showResults(){const term=search.value.trim().toLowerCase();results.repl
 function highlight(i){if(!choices.length)return;highlighted=(i+choices.length)%choices.length;choices.forEach((c,j)=>{c.btn.classList.toggle('active',j===highlighted);c.btn.setAttribute('aria-selected',String(j===highlighted))});search.setAttribute('aria-activedescendant',choices[highlighted].btn.id);choices[highlighted].btn.scrollIntoView({block:'nearest'})}
 search.addEventListener('focus',showResults);search.addEventListener('click',showResults);search.addEventListener('input',()=>{chosenId='';picker.value='';addButton.disabled=false;showResults()});search.addEventListener('keydown',e=>{if(e.key==='Escape'){closeResults();return}if(e.key==='Tab'){closeResults();return}if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();if(results.hidden)showResults();highlight(highlighted<0?(e.key==='ArrowDown'?0:choices.length-1):highlighted+(e.key==='ArrowDown'?1:-1));return}if(e.key==='Enter'){e.preventDefault();if(!results.hidden&&choices.length)choose(choices[highlighted<0?0:highlighted].option);else if(chosenId||picker.value)addButton.click()}});document.addEventListener('pointerdown',e=>{if(!combo.contains(e.target))closeResults()});
 try{for(const [id,q] of Object.entries(JSON.parse(document.getElementById('previous-products').textContent))){if(products.has(id)&&Number.isInteger(Number(q))&&Number(q)>0)selected.set(id,Math.min(999,Number(q)))}}catch(e){}render();addButton.disabled=false;addButton.addEventListener('click',e=>{e.preventDefault();const typed=search.value.trim().toLowerCase();const exact=[...products].find(([id,p])=>p.label.trim().toLowerCase()===typed);const id=chosenId||picker.value||(exact?exact[0]:'');if(!products.has(id)){search.focus();showResults();return}add(id);chosenId='';picker.value='';search.value='';closeResults()});}
-document.querySelectorAll('[data-order]').forEach(b=>b.addEventListener('click',()=>{if(!picker){location.hash='contact';return}add(b.dataset.order)}));document.querySelectorAll('[data-qty-change]').forEach(b=>b.addEventListener('click',()=>change(b.closest('[data-qty-id]').dataset.qtyId,Number(b.dataset.qtyChange))));document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));document.querySelectorAll('[data-category]').forEach(g=>g.hidden=b.dataset.filter!=='all'&&g.dataset.category!==b.dataset.filter)}));})();
+document.querySelectorAll('[data-order]').forEach(b=>b.addEventListener('click',()=>{if(!picker){location.hash='contact';return}add(b.dataset.order)}));document.querySelectorAll('[data-qty-change]').forEach(b=>b.addEventListener('click',()=>change(b.closest('[data-qty-id]').dataset.qtyId,Number(b.dataset.qtyChange))));})();
 </script><script>
 (()=>{const root=document.getElementById('home-showcase');if(!root)return;
 const track=root.querySelector('.showcase-track'),win=root.querySelector('.showcase-window'),original=[...track.children],n=original.length;
