@@ -215,7 +215,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
         <?php foreach ($aboutParas as $p): ?><p><?= nl2br(h($p)) ?></p><?php endforeach; ?>
         <img class="about-brownie mobile-only" src="<?= h(setting('about_image_mobile', 'images/about-brownie.jpg')) ?>" alt="Fudgy chocolate brownies" loading="lazy">
         <?php if (setting('about_quote') !== ''): ?>
-        <p class="quote"><span class="burst l mobile-only"></span><span class="q-text"><?= $quote ?> <svg><use href="#i-heart"/></svg></span><span class="burst r mobile-only"></span></p>
+        <p class="quote"><span class="q-text"><?= $quote ?> <svg><use href="#i-heart"/></svg></span></p>
         <?php endif; ?>
       </div>
     </div>
