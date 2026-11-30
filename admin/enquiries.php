@@ -70,7 +70,7 @@ admin_header('Enquiries', 'enquiries.php');
 <p class="enquiry-count" style="margin:0 0 10px;text-align:left" id="enquiry-count" aria-live="polite"></p>
 <div class="enquiry-table-wrap">
 <table class="enquiry-table">
-<thead><tr><th>Customer</th><th>Items</th><th>Qty</th><th>Total</th><th>Needed by</th><th>Status</th><th>Remarks</th><th>Action</th></tr></thead>
+<thead><tr><th>Customer</th><th>Items</th><th>Qty</th><th>Total</th><th>Delivery Date</th><th>Status</th><th>Remarks</th><th>Action</th></tr></thead>
 <tbody>
 <?php foreach ($rows as $e):
     $digits=wa_digits($e['phone']);
@@ -110,7 +110,7 @@ admin_header('Enquiries', 'enquiries.php');
   <h2><?= h($e['name']) ?></h2>
   <p><?= h($e['phone']) ?> · Received <?= h(date('d/m/Y, g:i a',strtotime($e['created_at']))) ?></p>
   <p>Items: <?= h($e['item']?:'—') ?> · Quantity: <?= h($e['quantity']?:'—') ?></p>
-  <p>Needed by: <?= $e['needed_by']?h(date('d/m/Y',strtotime($e['needed_by']))):'—' ?></p>
+  <p>Delivery Date: <?= $e['needed_by']?h(date('d/m/Y',strtotime($e['needed_by']))):'—' ?></p>
   <pre><?= h($e['message']?:'No message') ?></pre>
   <form method="post"><?= csrf_field() ?><input type="hidden" name="action" value="status"><input type="hidden" name="id" value="<?= (int)$e['id'] ?>">
     <label>Status<select name="status"><?php foreach(STATUSES as $k=>$label): ?><option value="<?= h($k) ?>" <?= $e['status']===$k?'selected':'' ?>><?= h($label) ?></option><?php endforeach; ?></select></label>
