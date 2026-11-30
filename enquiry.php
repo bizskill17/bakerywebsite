@@ -51,4 +51,11 @@ q('INSERT INTO enquiries (name, phone, item, quantity, needed_by, message, statu
     mb_substr($f['quantity'], 0, 60), $f['needed_by'], $orderSummary . "\n\n" . mb_substr($f['message'], 0, 1000), 'new', client_ip(), now(),
 ]);
 
+// Order is already saved; notification failure must never invalidate the order.
+$orderId=(int)db()->lastInsertId();
+try {
+    require_once __DIR__.'/inc/whatsapp.php';
+    wa_notify_order($orderId,[(string)$orderId,mb_substr($f['name'],0,120),mb_substr($f['phone'],0,30),$deliveryDate->format('d/m/Y'),implode('; ',$lines).'; Total: ₹'.number_format($total,2)]);
+} catch(Throwable $e) { error_log('Bliss Bites order notification error for order '.$orderId); }
+
 redirect('./?sent=1#contact');
