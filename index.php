@@ -244,14 +244,6 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
   </section>
   <?php endif; ?>
 
-  <section class="features features-bottom desktop-only" aria-label="Why Bliss Bites">
-    <div class="container features-row">
-      <div class="feature"><svg><use href="#i-heart"/></svg><span>Homemade<br>Goodness</span></div>
-      <div class="feature"><svg><use href="#i-diamond"/></svg><span>Premium<br>Ingredients</span></div>
-      <div class="feature"><svg><use href="#i-cupcake"/></svg><span>Baked<br>with Care</span></div>
-      <div class="feature"><svg><use href="#i-pin"/></svg><span><?= h($deliveryArea) ?><br>Delivery</span></div>
-    </div>
-  </section>
 
   <!-- ============ ORDER ENQUIRY ============ -->
   <section class="section contact" id="contact">
