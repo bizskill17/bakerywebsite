@@ -128,7 +128,22 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 .order-products .selected-order-row input{text-align:center;padding-inline:4px}
 .order-line-amount{font-weight:600;color:var(--berry)}
 .order-products .order-total:not([hidden]){background:#fbe4ed;padding:10px 12px;border-radius:8px}
-@media(max-width:600px){.order-products .order-summary-heading,.order-products .selected-order-row{grid-template-columns:minmax(0,1fr) 42px 40px 52px 28px;gap:5px;font-size:.75rem}.order-products .selected-order-row input{font-size:inherit;padding:6px 1px}.order-products .selected-order-row .remove-product{width:27px;height:27px;font-size:16px}.order-product-name{overflow-wrap:anywhere}.order-rate,.order-line-amount{overflow-wrap:anywhere}.order-summary-heading span:first-child{padding-left:2px}}
+@media(max-width:820px){
+.order-products .order-summary-heading,.order-products .selected-order-row{grid-template-columns:minmax(0,1fr) minmax(42px,auto) 46px minmax(52px,auto) 30px;gap:0;font-size:13px;align-items:stretch}
+.order-products .order-summary-heading{padding:0;border:1px solid #edc4d3;border-radius:8px 8px 0 0;font-size:12px}
+.order-products #selected-products:not(:empty){border:1px solid #edc4d3;border-top:0;border-radius:0 0 8px 8px;overflow:hidden;margin-top:-9px}
+.order-products .selected-order-row{padding:0;border-bottom:1px solid #edc4d3}
+.order-products .selected-order-row:last-child{border-bottom:0}
+.order-products .order-summary-heading>span,.order-products .selected-order-row>span{display:flex;align-items:center;min-width:0;padding:8px 4px;border-right:1px solid #edc4d3;overflow-wrap:anywhere;line-height:1.35}
+.order-products .order-summary-heading>span:last-child{border-right:0}
+.order-products .order-summary-heading>span:nth-child(2),.order-products .order-summary-heading>span:nth-child(4),.order-products .order-rate,.order-products .order-line-amount{justify-content:flex-end;font-variant-numeric:tabular-nums}
+.order-products .order-summary-heading>span:nth-child(3){justify-content:center}
+.order-products .selected-order-row input{align-self:center;width:calc(100% - 6px);min-width:0;height:38px;font-size:13px;padding:4px 1px;margin:4px 3px;text-align:center}
+.order-products .selected-order-row .remove-product{align-self:center;justify-self:center;width:26px;height:26px;font-size:17px}
+.order-products .order-product-name{font-weight:500}
+.order-products #product-search{font-size:16px}
+}
+@media(max-width:350px){.order-products .order-summary-heading,.order-products .selected-order-row{grid-template-columns:minmax(0,1fr) 39px 40px 48px 27px;font-size:12px}.order-products .order-summary-heading{font-size:11px}.order-products .selected-order-row .remove-product{width:24px;height:24px}}
 </style>
 </head>
 <body id="top">
@@ -309,6 +324,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 
 
 <script src="js/main.js?v=3"></script>
+<script>(()=>{const field=document.getElementById("product-search");if(!field)return;const mq=matchMedia("(max-width:820px)");const update=()=>{field.placeholder=mq.matches?"Search Product":"Search or choose a product..."};update();mq.addEventListener?.("change",update)})();</script>
 <script>
 (()=>{const main=document.querySelector("main");if(!main)return;document.querySelectorAll('a[href="#top"]').forEach(a=>a.addEventListener("click",()=>main.scrollTo({top:0,behavior:"smooth"})));main.addEventListener("scroll",()=>{if(main.scrollTop<40){document.querySelectorAll(".main-nav a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")==="#top"));}},{passive:true});})();
 </script>
