@@ -273,7 +273,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
             <label>WhatsApp No*<input name="phone" required maxlength="20" inputmode="tel" value="<?= $o('phone') ?>" autocomplete="tel"></label>
             <label>Delivery Date*<input type="date" name="needed_by" required min="<?= date('Y-m-d') ?>" value="<?= $o('needed_by') ?>"></label>
             <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
-            <div class="full center"><button class="btn btn-primary" type="submit"><svg><use href="#i-send"/></svg>Send Enquiry</button></div>
+            <div class="full center"><button class="btn btn-primary" type="submit"><svg><use href="#i-send"/></svg>Send Order</button></div>
           </form>
         <?php endif; ?>
       </div>
