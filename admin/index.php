@@ -32,7 +32,7 @@ admin_header('Dashboard', 'index.php');
     <p class="muted">No enquiries yet. When customers fill in the order form on your website, they'll show up here.</p>
   <?php else: ?>
     <table class="table">
-      <thead><tr><th>Received</th><th>Name</th><th>Item</th><th>Needed by</th><th>Status</th></tr></thead>
+      <thead><tr><th>Received</th><th>Name</th><th>Item</th><th>Delivery Date</th><th>Status</th></tr></thead>
       <tbody>
       <?php foreach ($latest as $e): ?>
         <tr>
