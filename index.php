@@ -93,6 +93,22 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 @media(max-width:480px){.product-dialog{padding:14px}.product-dialog-photo{max-height:50vh}.product-dialog-footer .btn{font-size:.9rem}}
 @media(max-width:820px){.site-header .header-inner{position:relative;justify-content:flex-end;gap:12px;min-height:80px}.site-header .header-inner>.menu-toggle{display:none!important}.site-header .drawer{display:none!important}.site-header .header-inner>.header-actions{order:2;flex:none;margin:0;gap:14px}.site-header .header-inner>.logo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;flex:none}.site-header .header-inner>.logo .brand-original{max-width:70px;max-height:60px;display:block}.site-header .header-inner>.logo .logo-by{max-width:90px;font-size:.72rem;line-height:1.2}}@media(max-width:420px){.site-header .header-inner>.header-actions{gap:3px!important}.site-header .header-actions>a.icon-btn{width:30px;min-width:30px}.site-header .header-inner>.logo .brand-original{max-width:58px}}@media(max-width:350px){.site-header .header-actions>a.icon-btn{width:27px;min-width:27px}.site-header .header-inner>.header-actions{gap:1px!important}.site-header .header-inner>.logo .brand-original{max-width:48px}}
 .cart-symbol{position:relative;display:inline-flex;align-items:center;justify-content:center;flex:none}.cart-count{position:absolute;top:-10px;right:-11px;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:flex;align-items:center;justify-content:center;background:#fff;color:#c2185b;font-size:11px;font-weight:700;line-height:1;box-sizing:border-box}.cart-count[hidden]{display:none!important}.site-header .btn-order{width:46px;height:46px;padding:0;min-width:46px;justify-content:center;border-radius:50%}.site-header .header-actions>a.icon-btn,.site-header .header-actions>a.btn-order{width:46px;height:46px;min-width:46px;padding:0;align-items:center;justify-content:center;border-radius:50%}.site-header .header-actions>a.icon-btn>svg,.site-header .header-actions .cart-symbol svg{width:30px;height:30px;flex:none;display:block}@media(max-width:820px){.site-header .header-actions>a.icon-btn{width:34px;height:40px;min-width:34px}.site-header .header-actions>a.icon-btn>svg,.site-header .header-actions .cart-symbol svg{width:26px;height:26px}.site-header .header-inner>.header-actions{gap:6px!important}}.btn-order .cart-symbol:has(.cart-count:not([hidden])){margin-right:0}.mobile-cart .cart-count{background:#c2185b;color:#fff}.site-header [data-cart-link]{background:transparent;color:var(--pink,#c2185b);box-shadow:none;border:1px solid transparent}.site-header [data-cart-link].cart-active{background:#c2185b;color:#fff;border-color:#c2185b;box-shadow:0 4px 12px #c2185b40}.site-header [data-cart-link].cart-active .cart-count{background:#fff;color:#c2185b}.site-header [data-cart-link]:focus-visible{outline:2px solid #c2185b;outline-offset:3px}.mobile-cart{display:none!important}@media(max-width:820px){.site-header .header-actions .mobile-cart{display:inline-flex!important}.site-header .header-inner>.header-actions{gap:12px}}
+
+/* Mobile floating actions: outside sticky header to keep viewport positioning stable. */
+.mobile-floating-actions{display:none}
+@media(max-width:820px){
+ .site-header .header-inner>.header-actions{display:none!important}
+ .mobile-floating-actions{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:60;display:flex;align-items:center;gap:6px;padding:6px 9px;background:#fff;border:1px solid #f0d0dc;border-radius:999px;box-shadow:0 5px 22px #84244e30}
+ .mobile-floating-actions>a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;flex:none;border-radius:50%;color:#c2185b;text-decoration:none}
+ .mobile-floating-actions>a>svg,.mobile-floating-actions .cart-symbol svg{width:27px;height:27px;display:block;flex:none}
+ .mobile-floating-actions .floating-whatsapp{color:#159b51}
+ .mobile-floating-actions .floating-divider{width:1px;height:28px;background:#c2185b;margin:0 2px}
+ .mobile-floating-actions .cart-active{background:#c2185b;color:#fff}
+ .mobile-floating-actions .cart-count{top:-6px;right:-7px;background:#c2185b;color:#fff;border:1px solid #fff}
+ .mobile-floating-actions .cart-active .cart-count{background:#fff;color:#c2185b;border-color:#c2185b}
+ .mobile-floating-actions a:focus-visible{outline:2px solid #c2185b;outline-offset:2px}
+ main{padding-bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+}
 </style>
 </head>
 <body id="top">
@@ -263,6 +279,14 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
     </div>
   </section>
 </main>
+
+<div class="mobile-floating-actions" role="navigation" aria-label="Quick actions">
+  <a href="<?= h($ig) ?>" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg aria-hidden="true"><use href="#i-instagram"/></svg></a>
+  <a class="floating-whatsapp" href="<?= h($wa) ?>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp"><svg aria-hidden="true"><use href="#i-whatsapp"/></svg></a>
+  <span class="floating-divider" aria-hidden="true"></span>
+  <a href="#contact" data-cart-link aria-label="Cart"><span class="cart-symbol"><svg aria-hidden="true"><use href="#i-cart"/></svg><span class="cart-count" data-cart-count hidden>0</span></span></a>
+</div>
+
 <dialog class="product-dialog" id="product-photo-dialog" aria-labelledby="product-dialog-name">
   <div class="product-dialog-header"><h2 id="product-dialog-name"></h2><button type="button" class="product-dialog-close" aria-label="Close product photo" autofocus>×</button></div>
   <img class="product-dialog-photo" id="product-dialog-image" alt="">
