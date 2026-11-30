@@ -37,7 +37,9 @@ $orderSummary=implode("\n",$lines)."\nEstimated total: ₹".number_format($total
 $digits = preg_replace('/\D+/', '', $f['phone']);
 if (mb_strlen($f['name']) < 2)                         $fail('Please enter your name.');
 if (strlen($digits) < 10 || strlen($digits) > 13)      $fail('Please enter a valid phone number (10 digits).');
-if ($f['needed_by'] !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $f['needed_by'])) $f['needed_by'] = '';
+if ($f['needed_by'] === '') $fail('Please select a delivery date.');
+$deliveryDate = DateTimeImmutable::createFromFormat('!Y-m-d', $f['needed_by']);
+if (!$deliveryDate || $deliveryDate->format('Y-m-d') !== $f['needed_by'] || $deliveryDate < new DateTimeImmutable('today')) $fail('Please select a valid delivery date on or after today.');
 
 // At most 5 enquiries per hour from the same connection
 $recent = (int)q('SELECT COUNT(*) FROM enquiries WHERE ip = ? AND created_at >= ?',
