@@ -278,7 +278,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
             <script type="application/json" id="previous-products"><?= json_encode($old['products']??[],JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT) ?></script></div>
             <label>Your name*<input name="name" required maxlength="120" value="<?= $o('name') ?>" autocomplete="name"></label>
             <label>WhatsApp No*<input name="phone" required maxlength="20" inputmode="tel" value="<?= $o('phone') ?>" autocomplete="tel"></label>
-            <label>Needed by<input type="date" name="needed_by" min="<?= date('Y-m-d') ?>" value="<?= $o('needed_by') ?>"></label>
+            <label>Delivery Date*<input type="date" name="needed_by" required min="<?= date('Y-m-d') ?>" value="<?= $o('needed_by') ?>"></label>
             <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
             <div class="full center"><button class="btn btn-primary" type="submit"><svg><use href="#i-send"/></svg>Send Enquiry</button></div>
           </form>
