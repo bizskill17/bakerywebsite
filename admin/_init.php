@@ -47,6 +47,7 @@ function admin_header(string $title, string $active): void {
         'gallery.php'   => ['Gallery', 'M4 5h16v14H4zM4 15l5-5 4 4 3-3 4 4M15 9.5a1.5 1.5 0 1 0 0-.1'],
         'stories.php'   => ['Baking Stories', 'M3 9h18v11H3zM10 12.5v5l4.2-2.5zM3 9l-.6-3.2 16.7-3 .6 3.2'],
         'instagram.php' => ['Instagram Sync', 'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01'],
+        'whatsapp.php' => ['WhatsApp Notifications', 'M4 5h16v12H9l-5 4zM8 9h8M8 13h5'],
         'settings.php'  => ['Website Content', 'M4 6h16M4 12h16M4 18h10'],
         'account.php'   => ['My Account', 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0'],
     ];
