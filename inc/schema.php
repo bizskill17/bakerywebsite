@@ -7,6 +7,7 @@ function create_schema(PDO $pdo, string $driver): void {
     $end = $my ? ' ENGINE=InnoDB DEFAULT CHARSET=utf8mb4' : '';
 
     $sql = [
+        "CREATE TABLE IF NOT EXISTS whatsapp_notifications (id $id, order_id INT NOT NULL, recipient VARCHAR(20) NOT NULL, status VARCHAR(20) NOT NULL, detail VARCHAR(255) DEFAULT '', created_at VARCHAR(19) NOT NULL)$end",
         "CREATE TABLE IF NOT EXISTS admins (id $id, username VARCHAR(60) NOT NULL UNIQUE, password_hash VARCHAR(255) NOT NULL)$end",
         "CREATE TABLE IF NOT EXISTS settings (k VARCHAR(64) NOT NULL PRIMARY KEY, v TEXT)$end",
         "CREATE TABLE IF NOT EXISTS menu_items (id $id, name VARCHAR(120) NOT NULL, description TEXT, price VARCHAR(60) DEFAULT '',
