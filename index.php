@@ -162,11 +162,6 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
     </div></div>
   </section>
 
-  <section class="features features-top mobile-only" aria-label="Why Bliss Bites">
-    <div class="feature"><svg><use href="#i-heart"/></svg><span>Homemade<br>Goodness</span></div>
-    <div class="feature"><svg><use href="#i-leaf"/></svg><span>Quality<br>Ingredients</span></div>
-    <div class="feature"><svg><use href="#i-cupcake"/></svg><span>Baked<br>with Care</span></div>
-  </section>
 
   <!-- ============ MENU ============ -->
   <section class="section menu" id="menu">
