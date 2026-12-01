@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/inc/bootstrap.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') redirect('./#contact');
+if (setting('order_form_enabled','1') !== '1') redirect('./#contact');
 
 $f = [];
 foreach (['name', 'phone', 'item', 'quantity', 'needed_by', 'message', 'website'] as $k) {
