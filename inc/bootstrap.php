@@ -6,7 +6,7 @@ date_default_timezone_set('Asia/Kolkata');
 
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024; // 10 MB
 const IMAGE_MAX_SIDE   = 1600;             // px – larger photos are resized
-const SCHEMA_VERSION   = 4;
+const SCHEMA_VERSION   = 5;
 
 /* ---------- session ---------- */
 if (PHP_SAPI !== 'cli' && session_status() !== PHP_SESSION_ACTIVE) {
