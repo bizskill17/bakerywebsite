@@ -105,14 +105,14 @@ $descriptions=['Contact & links'=>'Manage how customers can contact and find you
   <?= csrf_field() ?>
   <p class="ws-intro">Manage the key content and contact details shown on your website.</p>
   <section class="panel">
-    <div class="ws-head"><span class="ws-icon"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM7 9l3 3 7-6M7 17h10"/></svg></span><div><h2>Order Form</h2><p>Control whether customers can submit online orders.</p></div></div>
-    <label class="ws-field"><span class="ws-label"><span class="ws-icon"><svg viewBox="0 0 24 24"><path d="M3 4h3l3 12h10l3-9H7M10 21h.01M18 21h.01"/></svg></span><span><b>Order Form Status</b><small>Deactivate online ordering without hiding your menu or WhatsApp contact.</small></span></span><select name="order_form_enabled"><option value="1" <?= $activeOrders?'selected':'' ?>>Active</option><option value="0" <?= !$activeOrders?'selected':'' ?>>Deactivated</option></select></label>
+    <div class="ws-head"><div><h2>Order Form</h2><p>Control whether customers can submit online orders.</p></div></div>
+    <label class="ws-field"><span class="ws-label"><span><b>Order Form Status</b><small>Deactivate online ordering without hiding your menu or WhatsApp contact.</small></span></span><select name="order_form_enabled"><option value="1" <?= $activeOrders?'selected':'' ?>>Active</option><option value="0" <?= !$activeOrders?'selected':'' ?>>Deactivated</option></select></label>
   </section>
   <?php foreach ($textFields as $groupName => $group): ?>
   <section class="panel">
-    <div class="ws-head"><span class="ws-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= h($groupIcons[$groupName]) ?>"/></svg></span><div><h2><?= h(ucwords($groupName)) ?></h2><p><?= h($descriptions[$groupName]) ?></p></div></div>
+    <div class="ws-head"><div><h2><?= h(ucwords($groupName)) ?></h2><p><?= h($descriptions[$groupName]) ?></p></div></div>
     <?php foreach ($group as $key => [$label, $hint, $type]): ?>
-      <label class="ws-field"><span class="ws-label"><span class="ws-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<?= h($icons[$key]) ?>"/></svg></span><span><b><?= h($label) ?></b><small><?= h($hint) ?></small></span></span>
+      <label class="ws-field"><span class="ws-label"><span><b><?= h($label) ?></b><small><?= h($hint) ?></small></span></span>
         <?php if ($type === 'textarea'): ?>
           <textarea name="<?= $key ?>" rows="6"><?= h($s[$key] ?? '') ?></textarea>
         <?php else: ?>
@@ -123,7 +123,7 @@ $descriptions=['Contact & links'=>'Manage how customers can contact and find you
   </section>
   <?php endforeach; ?>
   <section class="panel">
-    <div class="ws-head"><span class="ws-icon"><svg viewBox="0 0 24 24"><path d="M3 3h18v18H3zM3 18l6-6 4 4 4-6 4 6M8 7h.01"/></svg></span><div><h2>Brand Logo</h2><p>Manage your original Bliss Bites logo.</p></div></div>
+    <div class="ws-head"><div><h2>Brand Logo</h2><p>Manage your original Bliss Bites logo.</p></div></div>
     <?php foreach ($imageFields as $key => [$label, $hint]): ?>
     <div class="ws-logo"><img id="p-<?= $key ?>" src="<?= img($s[$key] ?? '') ?>" alt="Original brand logo"><div><b><?= h($label) ?></b><br><label class="btn ghost sm">Replace photo<input type="file" name="<?= $key ?>" accept="image/*" data-preview="p-<?= $key ?>" hidden></label><small><?= h($hint) ?></small></div></div>
     <?php endforeach; ?>
