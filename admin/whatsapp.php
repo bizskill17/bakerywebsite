@@ -148,7 +148,7 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
 <div class="wa-page">
  <section class="panel" id="notification-log">
   <div class="wa-log-top">
-   <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h2>Notification Log</h2></div>
+   <div class="wa-head"><h2>Notification Log</h2></div>
    <div class="wa-metrics">
     <div class="wa-metric"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7zM11 13 22 2"/></svg></span><div><span class="wa-metric-label">Total Notifications</span><b><?= (int)$stats['total'] ?></b></div></div>
     <div class="wa-metric good"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><div><span class="wa-metric-label">Accepted</span><b><?= (int)$stats['accepted'] ?></b></div></div>
@@ -181,7 +181,7 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
   <strong>API Token: <?= $tokenConfigured?'Configured':'Not configured' ?></strong>
  </div>
  <section class="panel">
-  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 3-2 .9-2.7-1.3-2 3.4 2.4 1.9v2.2l-2.4 1.9 2 3.4 2.7-1.3 2 .9.5 3h4l.5-3 2-.9 2.7 1.3 2-3.4-2.4-1.9v-2.2l2.4-1.9-2-3.4-2.7 1.3-2-.9-.5-3z"/></svg></span><div><h2>Notification Settings</h2></div></div>
+  <div class="wa-head"><div><h2>Notification Settings</h2></div></div>
   <form method="post"><?= csrf_field() ?>
    <div class="wa-toggle-row"><div><label for="wa-enabled">Enable Order Notifications</label></div><input id="wa-enabled" class="wa-switch" type="checkbox" role="switch" name="enabled" <?= setting('wa_notify_enabled')==='1'?'checked':'' ?>></div>
    <div class="wa-recipients">
