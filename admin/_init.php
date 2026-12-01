@@ -8,12 +8,56 @@ header('Cache-Control: no-store');
 
 const SESSION_IDLE_LIMIT = 8 * 3600; // log out after 8 hours of no activity
 
+const REMEMBER_COOKIE = 'blissbites_admin_remember';
+const REMEMBER_DURATION = 30 * 86400;
+
+function remember_cookie_options(int $expiry): array {
+    return ['expires'=>$expiry,'path'=>'/admin/','secure'=>true,'httponly'=>true,'samesite'=>'Lax'];
+}
+function forget_admin_login(): void {
+    $cookie = (string)($_COOKIE[REMEMBER_COOKIE] ?? '');
+    if (preg_match('/^([a-f0-9]{32})\\.[a-f0-9]{64}$/D',$cookie,$m)) {
+        q('DELETE FROM admin_remember_tokens WHERE selector = ?',[$m[1]]);
+    }
+    setcookie(REMEMBER_COOKIE,'',remember_cookie_options(time()-3600));
+    unset($_COOKIE[REMEMBER_COOKIE]);
+}
+function remember_admin_login(int $id): void {
+    forget_admin_login();
+    q('DELETE FROM admin_remember_tokens WHERE expires_at <= ?',[time()]);
+    $hash = q('SELECT password_hash FROM admins WHERE id = ?',[$id])->fetchColumn();
+    if (!$hash) return;
+    $selector=bin2hex(random_bytes(16));
+    $validator=bin2hex(random_bytes(32));
+    $expires=time()+REMEMBER_DURATION;
+    q('INSERT INTO admin_remember_tokens (selector,validator_hash,admin_id,password_stamp,expires_at) VALUES (?,?,?,?,?)',[$selector,hash('sha256',$validator),$id,hash('sha256',$hash),$expires]);
+    setcookie(REMEMBER_COOKIE,$selector.'.'.$validator,remember_cookie_options($expires));
+}
+function restore_admin_login(): ?array {
+    $cookie=(string)($_COOKIE[REMEMBER_COOKIE]??'');
+    if ($cookie==='') return null;
+    if (!preg_match('/^([a-f0-9]{32})\\.([a-f0-9]{64})$/D',$cookie,$m)) {
+        setcookie(REMEMBER_COOKIE,'',remember_cookie_options(time()-3600));
+        unset($_COOKIE[REMEMBER_COOKIE]);
+        return null;
+    }
+    $t=q('SELECT t.*, a.username, a.password_hash FROM admin_remember_tokens t JOIN admins a ON a.id=t.admin_id WHERE t.selector=?',[$m[1]])->fetch();
+    if (!$t || (int)$t['expires_at']<=time() || !hash_equals($t['validator_hash'],hash('sha256',$m[2])) || !hash_equals($t['password_stamp'],hash('sha256',$t['password_hash']))) {
+        forget_admin_login();
+        return null;
+    }
+    session_regenerate_id(true);
+    $_SESSION['admin_id']=(int)$t['admin_id'];
+    $_SESSION['admin_seen']=time();
+    return ['id'=>(int)$t['admin_id'],'username'=>$t['username']];
+}
 function current_admin(): ?array {
-    if (empty($_SESSION['admin_id'])) return null;
-    if (time() - ($_SESSION['admin_seen'] ?? 0) > SESSION_IDLE_LIMIT) { unset($_SESSION['admin_id']); return null; }
-    $_SESSION['admin_seen'] = time();
-    $a = q('SELECT id, username FROM admins WHERE id = ?', [$_SESSION['admin_id']])->fetch();
-    return $a ?: null;
+    if (!empty($_SESSION['admin_id']) && time()-($_SESSION['admin_seen']??0)<=SESSION_IDLE_LIMIT) {
+        $a=q('SELECT id, username FROM admins WHERE id = ?',[$_SESSION['admin_id']])->fetch();
+        if ($a) { $_SESSION['admin_seen']=time(); return $a; }
+    }
+    unset($_SESSION['admin_id'],$_SESSION['admin_seen']);
+    return restore_admin_login();
 }
 
 function require_login(): array {
