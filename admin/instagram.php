@@ -98,7 +98,7 @@ admin_header('Instagram Sync', 'instagram.php');
   <div class="alert <?= $partial ? 'warn' : 'err' ?>"><b><?= $partial ? 'Note:' : 'Last sync problem:' ?></b> <?= h($s['instagram_last_error']) ?></div>
 <?php endif; ?>
 <section class="panel">
- <div class="ig-panel-head"><div class="ig-heading"><div class="ig-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 3-2 .9-2.7-1.3-2 3.4 2.4 1.9v2.2l-2.4 1.9 2 3.4 2.7-1.3 2 .9.5 3h4l.5-3 2-.9 2.7 1.3 2-3.4-2.4-1.9v-2.2l2.4-1.9-2-3.4-2.7 1.3-2-.9-.5-3z"/></svg></div><h2>Sync Settings</h2></div>
+ <div class="ig-panel-head"><div class="ig-heading"><h2>Sync Settings</h2></div>
  <?php if ($token): ?><form method="post" class="inline"><?= csrf_field() ?><input type="hidden" name="action" value="sync"><button class="btn" type="submit">Sync Now</button></form><?php endif; ?></div>
  <form method="post" autocomplete="off">
  <?= csrf_field() ?><input type="hidden" name="action" value="save">
