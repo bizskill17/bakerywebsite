@@ -58,7 +58,7 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
 .wa-token small{font-size:13px;border-left:1px solid currentColor;padding-left:16px}
 .wa-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .wa-icon{display:grid;place-items:center;background:#fbe4ed;color:var(--pink);width:44px;height:44px;border-radius:11px;flex:none}
-.wa-head h2{margin:0;font-size:18px;line-height:1.4}
+.wa-head h2{margin:0;font-size:18px;line-height:1.4;color:var(--berry)}
 .wa-head p,.wa-toggle-row p{font-size:13px;color:#75636b;margin:0}
 .wa-toggle-row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .wa-toggle-row label{margin:0;cursor:pointer}
@@ -134,7 +134,7 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
 .wa-view{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:white;color:var(--berry);border:1px solid var(--line);border-radius:18px;padding:3px 12px;font:inherit;font-size:12px;cursor:pointer}
 .wa-view:hover{background:var(--blush)}
 .wa-view svg{width:16px;height:16px}
-.wa-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.wa-pagination{display:flex;align-items:center;justify-content:flex-end;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .wa-pagination nav{display:flex;align-items:center;gap:8px}
 .wa-dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(560px,calc(100% - 32px));color:var(--ink);background:white;box-shadow:0 14px 60px #0003}
 .wa-dialog::backdrop{background:#25101970}
@@ -174,7 +174,7 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
   <?php endforeach; ?></tbody><?php endforeach; ?>
   <?php if(!$logs): ?><tbody><tr><td colspan="5" class="wa-empty"><strong><?= $filtered?'No records on this page':'No matching notifications' ?></strong></td></tr></tbody><?php endif; ?>
   </table></div>
-  <div class="wa-pagination"><span><?= $filtered?($offset+1).'–'.min($offset+$perPage,$filtered).' of '.$filtered:'0' ?> Notifications</span><nav aria-label="Notification pages"><?php if($page>1): ?><a class="btn ghost sm" href="<?= h($logUrl($page-1)) ?>">Previous</a><?php endif; ?><span>Page <?= $page ?> of <?= $pages ?></span><?php if($page<$pages): ?><a class="btn ghost sm" href="<?= h($logUrl($page+1)) ?>">Next</a><?php endif; ?></nav></div>
+  <div class="wa-pagination"><nav aria-label="Notification pages"><?php if($page>1): ?><a class="btn ghost sm" href="<?= h($logUrl($page-1)) ?>">Previous</a><?php endif; ?><span>Page <?= $page ?> of <?= $pages ?></span><?php if($page<$pages): ?><a class="btn ghost sm" href="<?= h($logUrl($page+1)) ?>">Next</a><?php endif; ?></nav></div>
  </section>
  <div class="wa-token <?= $tokenConfigured?'':'missing' ?>">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><?php if($tokenConfigured): ?><path d="m7 12 3 3 7-7"/><?php else: ?><path d="M12 7v6m0 3h.01"/><?php endif; ?></svg>
