@@ -25,6 +25,7 @@ $quote = h(setting('about_quote'));
 $quote = preg_replace('/\bBliss\b/', '<em>Bliss</em>', $quote, 1);
 $quote = preg_replace('/,\s*/', ',<br class="mobile-only"> ', $quote, 1);
 
+$ordersEnabled = setting('order_form_enabled','1') === '1';
 $enqSent  = isset($_GET['sent']);
 $enqError = $_SESSION['enq_error'] ?? '';
 $old      = $_SESSION['enq_old'] ?? [];
@@ -173,6 +174,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
 @media(max-width:350px){
 .order-products .order-summary-heading,.order-products .selected-order-row{grid-template-columns:minmax(0,1fr) 39px 40px 48px 27px}
 }
+<?php if(!$ordersEnabled): ?>[data-cart-link],.mobile-floating-actions .floating-divider{display:none!important}<?php endif; ?>
 </style>
 </head>
 <body id="top">
@@ -252,7 +254,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
       <?php foreach($items as $m): ?><article class="catalogue-item">
       <?php if ($m['image'] && !str_starts_with($m['image'],'images/menu-')): ?><button type="button" class="product-photo-trigger" data-photo="<?= h($m['image']) ?>" data-name="<?= h($m['name']) ?>" data-price-label="<?= h(catalogue_price($m)) ?>" data-product-id="<?= (int)$m['id'] ?>" data-can-order="<?= $m['available'] && $m['amount']!==null?'1':'0' ?>" aria-label="View photo of <?= h($m['name']) ?>"><img src="<?= h($m['image']) ?>" alt="<?= h($m['name']) ?>" loading="lazy"></button><?php endif; ?>
       <div class="detail"><h4><?= h($m['name']) ?></h4><?php if($m['description']): ?><p><?= h($m['description']) ?></p><?php endif; ?><span class="catalogue-price"><?= h(catalogue_price($m)) ?></span></div>
-      <?php if($m['available'] && $m['amount']!==null): ?><div class="catalogue-quantity"><button type="button" class="btn btn-outline" data-order="<?= (int)$m['id'] ?>">+ Add</button><div class="qty-control" data-qty-id="<?= (int)$m['id'] ?>" hidden><button type="button" data-qty-change="-1" aria-label="Decrease quantity of <?= h($m['name']) ?>">−</button><output aria-live="polite">1</output><button type="button" data-qty-change="1" aria-label="Increase quantity of <?= h($m['name']) ?>">+</button></div></div><?php else: ?><small><?= $m['available']?'Enquire':'Sold out' ?></small><?php endif; ?>
+      <?php if($ordersEnabled && $m['available'] && $m['amount']!==null): ?><div class="catalogue-quantity"><button type="button" class="btn btn-outline" data-order="<?= (int)$m['id'] ?>">+ Add</button><div class="qty-control" data-qty-id="<?= (int)$m['id'] ?>" hidden><button type="button" data-qty-change="-1" aria-label="Decrease quantity of <?= h($m['name']) ?>">−</button><output aria-live="polite">1</output><button type="button" data-qty-change="1" aria-label="Increase quantity of <?= h($m['name']) ?>">+</button></div></div><?php elseif(!$m['available']): ?><small>Sold out</small><?php elseif($ordersEnabled): ?><small>Enquire</small><?php endif; ?>
       </article><?php endforeach; ?></div></div><?php endforeach; ?>
     </div>
   </section>
@@ -303,9 +305,12 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
   <section class="section contact" id="contact">
     <div class="container">
       <h2 class="section-title"><svg><use href="#i-cart"/></svg>Place an Order</h2>
-      <p class="section-sub">Tell us what you'd like and we'll get back to you shortly</p>
+      <?php if($ordersEnabled): ?><p class="section-sub">Tell us what you'd like and we'll get back to you shortly</p><?php endif; ?>
 
       <div class="enquiry-card">
+        <?php if (!$ordersEnabled): ?>
+          <div class="enq-done"><h3>Online Orders Temporarily Unavailable</h3><p>Please contact us on WhatsApp for enquiries.</p><a class="btn btn-primary" href="<?= h($wa) ?>" target="_blank" rel="noopener noreferrer"><svg><use href="#i-whatsapp"/></svg>Contact on WhatsApp</a></div>
+        <?php else: ?>
         <?php if ($enqSent): ?>
           <div class="enq-done">
             <svg><use href="#i-check"/></svg>
@@ -329,6 +334,7 @@ $deliveryArea = setting('delivery_area', 'Guwahati');
             <label class="hp" aria-hidden="true">Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label>
             <div class="full center"><button class="btn btn-primary" type="submit"><svg><use href="#i-send"/></svg>Send Order</button></div>
           </form>
+        <?php endif; ?>
       </div>
     </div>
   </section>
@@ -392,7 +398,7 @@ motion.addEventListener?.('change',e=>{paused=e.matches;tween=null});window.addE
 </script>
 <script>
 (()=>{const dialog=document.getElementById('product-photo-dialog'),photo=document.getElementById('product-dialog-image'),name=document.getElementById('product-dialog-name'),price=document.getElementById('product-dialog-price'),add=document.getElementById('product-dialog-add');let trigger=null,previousOverflow='';
-document.querySelectorAll('.product-photo-trigger').forEach(b=>b.addEventListener('click',()=>{trigger=b;photo.src=b.dataset.photo;photo.alt=b.dataset.name;name.textContent=b.dataset.name;price.textContent=b.dataset.priceLabel;add.hidden=b.dataset.canOrder!=='1';add.textContent='+ Add to Order';previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';}));
+document.querySelectorAll('.product-photo-trigger').forEach(b=>b.addEventListener('click',()=>{trigger=b;photo.src=b.dataset.photo;photo.alt=b.dataset.name;name.textContent=b.dataset.name;price.textContent=b.dataset.priceLabel;add.hidden=<?= $ordersEnabled?'false':'true' ?>||b.dataset.canOrder!=='1';add.textContent='+ Add to Order';previousOverflow=document.body.style.overflow;dialog.showModal();document.body.style.overflow='hidden';}));
 dialog.querySelector('.product-dialog-close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target!==dialog)return;const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close()});
 dialog.addEventListener('close',()=>{document.body.style.overflow=previousOverflow;photo.removeAttribute('src');if(trigger)trigger.focus({preventScroll:true})});
