@@ -44,8 +44,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             break;
         case 'delete_all':
             if (($_POST['confirm_delete'] ?? '') !== 'DELETE') { flash('Deletion cancelled.', 'err'); break; }
-            $deleted=q('DELETE FROM enquiries')->rowCount();
-            flash($deleted . ' enquiries deleted.');
+            if (setting('order_form_enabled','1') === '1') { flash('Deactivate the Order Form in Website Content before resetting records.', 'err'); redirect('enquiries.php?f=all'); }
+            $pdo=db();
+            $driver=$pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+            try {
+                $pdo->beginTransaction();
+                $notifications=q('DELETE FROM whatsapp_notifications')->rowCount();
+                $deleted=q('DELETE FROM enquiries')->rowCount();
+                if ($driver==='sqlite') {
+                    q("DELETE FROM sqlite_sequence WHERE name IN ('enquiries','whatsapp_notifications')");
+                } elseif ($driver!=='mysql') {
+                    throw new RuntimeException('Unsupported database driver.');
+                }
+                $pdo->commit();
+            } catch (Throwable $e) {
+                if ($pdo->inTransaction()) $pdo->rollBack();
+                error_log('Bliss Bites reset failed: '.$e->getMessage());
+                flash('Reset failed. No records were cleared.', 'err');
+                redirect('enquiries.php?f=all');
+            }
+            if ($driver==='mysql') {
+                try {
+                    $pdo->exec('ALTER TABLE enquiries AUTO_INCREMENT = 1');
+                    $pdo->exec('ALTER TABLE whatsapp_notifications AUTO_INCREMENT = 1');
+                } catch (Throwable $e) {
+                    error_log('Bliss Bites numbering reset failed: '.$e->getMessage());
+                    flash('Records cleared, but numbering could not be reset. Contact your administrator.', 'err');
+                    redirect('enquiries.php?f=all');
+                }
+            }
+            flash($deleted.' enquiries and '.$notifications.' notification logs cleared. Order numbering reset.');
             redirect('enquiries.php?f=all');
         case 'delete':
             q('DELETE FROM enquiries WHERE id = ?', [$id]);
@@ -99,8 +127,8 @@ admin_header('Enquiries', 'enquiries.php');
     <?php endforeach; ?>
     <a href="?f=all" class="<?= $filter === 'all' ? 'on' : '' ?>">All (<?= array_sum($counts) ?>)</a>
   </div>
-  <?php if ($filter === 'all' && array_sum($counts)>0): ?>
-    <form method="post" onsubmit="const answer=prompt('Permanently delete ALL enquiries, including delivered and cancelled records? Type DELETE to confirm.'); if(answer!=='DELETE')return false; this.elements.confirm_delete.value=answer; return true;">
+  <?php if ($filter === 'all'): ?>
+    <form method="post" onsubmit="const answer=prompt('Permanently delete ALL enquiries and WhatsApp notification logs, including delivered and cancelled records, and reset order numbering? Temporarily deactivate online ordering before proceeding. Type DELETE to confirm.'); if(answer!=='DELETE')return false; this.elements.confirm_delete.value=answer; return true;">
       <?= csrf_field() ?><input type="hidden" name="action" value="delete_all"><input type="hidden" name="confirm_delete" value=""><button class="btn ghost danger sm" type="submit">Delete All Enquiries</button>
     </form>
   <?php endif; ?>
