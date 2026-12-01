@@ -88,10 +88,10 @@ admin_header('Instagram Sync', 'instagram.php');
 </style>
 <div class="ig-page">
 <div class="stats">
-  <div class="stat"><div class="ig-icon"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5 9a8 8 0 0 1 13-4l2 3M19 15a8 8 0 0 1-13 4l-2-3"/></svg></div><div><b><?= $enabled && $token ? 'ON' : 'OFF' ?></b><span>Instagram Sync</span></div></div>
-  <div class="stat"><div class="ig-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m3 17 6-6 4 4 3-3 5 5M8 7h.01"/></svg></div><div><b><?= $counts['photos'] ?></b><span>Photos Synced</span></div></div>
-  <div class="stat"><div class="ig-icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="m10 8 6 4-6 4z"/></svg></div><div><b><?= $counts['reels'] ?></b><span>Reels Synced</span></div></div>
-  <div class="stat"><div class="ig-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><b class="ig-date"><?= h($when($s['instagram_last_ok'] ?? '')) ?></b><span>Last Successful Sync</span></div></div>
+  <div class="stat"><div><b><?= $enabled && $token ? 'ON' : 'OFF' ?></b><span>Instagram Sync</span></div></div>
+  <div class="stat"><div><b><?= $counts['photos'] ?></b><span>Photos Synced</span></div></div>
+  <div class="stat"><div><b><?= $counts['reels'] ?></b><span>Reels Synced</span></div></div>
+  <div class="stat"><div><b class="ig-date"><?= h($when($s['instagram_last_ok'] ?? '')) ?></b><span>Last Successful Sync</span></div></div>
 </div>
 <?php if (!empty($s['instagram_last_error'])): ?>
   <?php $partial = ($s['instagram_last_ok'] ?? '') !== '' && ($s['instagram_last_ok'] ?? '') === ($s['instagram_last_sync'] ?? ''); ?>
