@@ -42,6 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 flash('Enquiry updated.');
             }
             break;
+        case 'delete_all':
+            if (($_POST['confirm_delete'] ?? '') !== 'DELETE') { flash('Deletion cancelled.', 'err'); break; }
+            $deleted=q('DELETE FROM enquiries')->rowCount();
+            flash($deleted . ' enquiries deleted.');
+            redirect('enquiries.php?f=all');
         case 'delete':
             q('DELETE FROM enquiries WHERE id = ?', [$id]);
             flash('Enquiry deleted.');
@@ -94,6 +99,11 @@ admin_header('Enquiries', 'enquiries.php');
     <?php endforeach; ?>
     <a href="?f=all" class="<?= $filter === 'all' ? 'on' : '' ?>">All (<?= array_sum($counts) ?>)</a>
   </div>
+  <?php if ($filter === 'all' && array_sum($counts)>0): ?>
+    <form method="post" onsubmit="const answer=prompt('Permanently delete ALL enquiries, including delivered and cancelled records? Type DELETE to confirm.'); if(answer!=='DELETE')return false; this.elements.confirm_delete.value=answer; return true;">
+      <?= csrf_field() ?><input type="hidden" name="action" value="delete_all"><input type="hidden" name="confirm_delete" value=""><button class="btn ghost danger sm" type="submit">Delete All Enquiries</button>
+    </form>
+  <?php endif; ?>
 </div>
 <p class="enquiry-count" style="margin:0 0 10px;text-align:left" id="enquiry-count" aria-live="polite"></p>
 <div class="enquiry-table-wrap">
