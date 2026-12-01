@@ -103,14 +103,14 @@ $descriptions=['Contact & links'=>'Manage how customers can contact and find you
 </style>
 <form class="form website-settings" method="post" enctype="multipart/form-data">
   <?= csrf_field() ?>
-  <p class="ws-intro">Manage the key content and contact details shown on your website.</p>
+  
   <section class="panel">
-    <div class="ws-head"><div><h2>Order Form</h2><p>Control whether customers can submit online orders.</p></div></div>
-    <label class="ws-field"><span class="ws-label"><span><b>Order Form Status</b><small>Deactivate online ordering without hiding your menu or WhatsApp contact.</small></span></span><select name="order_form_enabled"><option value="1" <?= $activeOrders?'selected':'' ?>>Active</option><option value="0" <?= !$activeOrders?'selected':'' ?>>Deactivated</option></select></label>
+    <div class="ws-head"><div><h2>Order Form</h2></div></div>
+    <label class="ws-field"><span class="ws-label"><span><b>Order Form Status</b></span></span><select name="order_form_enabled"><option value="1" <?= $activeOrders?'selected':'' ?>>Active</option><option value="0" <?= !$activeOrders?'selected':'' ?>>Deactivated</option></select></label>
   </section>
   <?php foreach ($textFields as $groupName => $group): ?>
   <section class="panel">
-    <div class="ws-head"><div><h2><?= h(ucwords($groupName)) ?></h2><p><?= h($descriptions[$groupName]) ?></p></div></div>
+    <div class="ws-head"><div><h2><?= h(ucwords($groupName)) ?></h2></div></div>
     <?php foreach ($group as $key => [$label, $hint, $type]): ?>
       <label class="ws-field"><span class="ws-label"><span><b><?= h($label) ?></b><small><?= h($hint) ?></small></span></span>
         <?php if ($type === 'textarea'): ?>
@@ -123,7 +123,7 @@ $descriptions=['Contact & links'=>'Manage how customers can contact and find you
   </section>
   <?php endforeach; ?>
   <section class="panel">
-    <div class="ws-head"><div><h2>Brand Logo</h2><p>Manage your original Bliss Bites logo.</p></div></div>
+    <div class="ws-head"><div><h2>Brand Logo</h2></div></div>
     <?php foreach ($imageFields as $key => [$label, $hint]): ?>
     <div class="ws-logo"><img id="p-<?= $key ?>" src="<?= img($s[$key] ?? '') ?>" alt="Original brand logo"><div><b><?= h($label) ?></b><br><label class="btn ghost sm">Replace photo<input type="file" name="<?= $key ?>" accept="image/*" data-preview="p-<?= $key ?>" hidden></label><small><?= h($hint) ?></small></div></div>
     <?php endforeach; ?>
