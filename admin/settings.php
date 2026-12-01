@@ -26,6 +26,7 @@ $imageFields = [
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
+    if (isset($_POST['order_form_enabled'])) save_setting('order_form_enabled', $_POST['order_form_enabled'] === '0' ? '0' : '1');
     foreach ($textFields as $group) {
         foreach ($group as $key => $_) {
             $v = trim(str_replace("\r\n", "\n", (string)($_POST[$key] ?? '')));
@@ -61,6 +62,11 @@ admin_header('Website Content', 'settings.php');
 ?>
 <form class="form" method="post" enctype="multipart/form-data">
   <?= csrf_field() ?>
+  <section class="panel">
+    <h2>Order Form</h2>
+    <label>Order Form Status<select name="order_form_enabled"><option value="1" <?= ($s['order_form_enabled']??'1')==='1'?'selected':'' ?>>Active</option><option value="0" <?= ($s['order_form_enabled']??'1')==='0'?'selected':'' ?>>Deactivated</option></select></label>
+    <p class="muted">When deactivated, online orders and cart controls are disabled. Customers can still browse the menu and contact you on WhatsApp.</p>
+  </section>
   <?php foreach ($textFields as $groupName => $group): ?>
   <section class="panel">
     <h2><?= h($groupName) ?></h2>
