@@ -146,10 +146,6 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
 @media(max-width:600px){.wa-page .panel{padding:14px}.wa-recipients,.wa-api{grid-template-columns:1fr}.wa-metrics{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}.wa-metric{padding:8px;gap:4px;flex-direction:column;align-items:flex-start}.wa-metric span.wa-metric-label{font-size:10px}.wa-metric b{font-size:20px}.wa-metric .wa-icon{width:28px;height:28px}.wa-filters{flex-wrap:wrap}.wa-filters .wa-search{flex-basis:100%}.wa-filters select{flex:1}.wa-log-top{gap:10px}}
 </style>
 <div class="wa-page">
- <div class="wa-token <?= $tokenConfigured?'':'missing' ?>">
-  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><?php if($tokenConfigured): ?><path d="m7 12 3 3 7-7"/><?php else: ?><path d="M12 7v6m0 3h.01"/><?php endif; ?></svg>
-  <strong>API Token: <?= $tokenConfigured?'Configured':'Not configured' ?></strong>
- </div>
  <section class="panel" id="notification-log">
   <div class="wa-log-top">
    <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h2>Notification Log</h2></div>
@@ -180,6 +176,10 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
   </table></div>
   <div class="wa-pagination"><span><?= $filtered?($offset+1).'–'.min($offset+$perPage,$filtered).' of '.$filtered:'0' ?> Notifications</span><nav aria-label="Notification pages"><?php if($page>1): ?><a class="btn ghost sm" href="<?= h($logUrl($page-1)) ?>">Previous</a><?php endif; ?><span>Page <?= $page ?> of <?= $pages ?></span><?php if($page<$pages): ?><a class="btn ghost sm" href="<?= h($logUrl($page+1)) ?>">Next</a><?php endif; ?></nav></div>
  </section>
+ <div class="wa-token <?= $tokenConfigured?'':'missing' ?>">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><?php if($tokenConfigured): ?><path d="m7 12 3 3 7-7"/><?php else: ?><path d="M12 7v6m0 3h.01"/><?php endif; ?></svg>
+  <strong>API Token: <?= $tokenConfigured?'Configured':'Not configured' ?></strong>
+ </div>
  <section class="panel">
   <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 3-2 .9-2.7-1.3-2 3.4 2.4 1.9v2.2l-2.4 1.9 2 3.4 2.7-1.3 2 .9.5 3h4l.5-3 2-.9 2.7 1.3 2-3.4-2.4-1.9v-2.2l2.4-1.9-2-3.4-2.7 1.3-2-.9-.5-3z"/></svg></span><div><h2>Notification Settings</h2></div></div>
   <form method="post"><?= csrf_field() ?>
