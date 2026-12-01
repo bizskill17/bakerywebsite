@@ -150,22 +150,6 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><?php if($tokenConfigured): ?><path d="m7 12 3 3 7-7"/><?php else: ?><path d="M12 7v6m0 3h.01"/><?php endif; ?></svg>
   <strong>API Token: <?= $tokenConfigured?'Configured':'Not configured' ?></strong>
  </div>
- <section class="panel">
-  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 3-2 .9-2.7-1.3-2 3.4 2.4 1.9v2.2l-2.4 1.9 2 3.4 2.7-1.3 2 .9.5 3h4l.5-3 2-.9 2.7 1.3 2-3.4-2.4-1.9v-2.2l2.4-1.9-2-3.4-2.7 1.3-2-.9-.5-3z"/></svg></span><div><h2>Notification Settings</h2></div></div>
-  <form method="post"><?= csrf_field() ?>
-   <div class="wa-toggle-row"><div><label for="wa-enabled">Enable Order Notifications</label></div><input id="wa-enabled" class="wa-switch" type="checkbox" role="switch" name="enabled" <?= setting('wa_notify_enabled')==='1'?'checked':'' ?>></div>
-   <div class="wa-recipients">
-    <?php for($i=0;$i<4;$i++): ?><label>Recipient <?= $i+1 ?><input name="recipients[]" type="tel" placeholder="+91" value="<?= h($nums[$i]??'') ?>"></label><?php endfor; ?>
-   </div>
-   <div class="wa-api">
-    <label>Phone Number ID<input name="phone_id" inputmode="numeric" value="<?= h(setting('wa_phone_id')) ?>"></label>
-    <label>Approved Template Name<input name="template" required value="<?= h(setting('wa_template','bliss_bites_new_order')) ?>"></label>
-    <label>Template Language<input name="language" required value="<?= h(setting('wa_language','en')) ?>"></label>
-    <label>Graph API Version<input name="version" required value="<?= h(setting('wa_api_version','v26.0')) ?>"></label>
-   </div>
-   <button class="btn wa-save" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/></svg> Save Settings</button>
-  </form>
- </section>
  <section class="panel" id="notification-log">
   <div class="wa-log-top">
    <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h2>Notification Log</h2></div>
@@ -195,6 +179,22 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
   <?php if(!$logs): ?><tbody><tr><td colspan="5" class="wa-empty"><strong><?= $filtered?'No records on this page':'No matching notifications' ?></strong></td></tr></tbody><?php endif; ?>
   </table></div>
   <div class="wa-pagination"><span><?= $filtered?($offset+1).'–'.min($offset+$perPage,$filtered).' of '.$filtered:'0' ?> Notifications</span><nav aria-label="Notification pages"><?php if($page>1): ?><a class="btn ghost sm" href="<?= h($logUrl($page-1)) ?>">Previous</a><?php endif; ?><span>Page <?= $page ?> of <?= $pages ?></span><?php if($page<$pages): ?><a class="btn ghost sm" href="<?= h($logUrl($page+1)) ?>">Next</a><?php endif; ?></nav></div>
+ </section>
+ <section class="panel">
+  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 3-2 .9-2.7-1.3-2 3.4 2.4 1.9v2.2l-2.4 1.9 2 3.4 2.7-1.3 2 .9.5 3h4l.5-3 2-.9 2.7 1.3 2-3.4-2.4-1.9v-2.2l2.4-1.9-2-3.4-2.7 1.3-2-.9-.5-3z"/></svg></span><div><h2>Notification Settings</h2></div></div>
+  <form method="post"><?= csrf_field() ?>
+   <div class="wa-toggle-row"><div><label for="wa-enabled">Enable Order Notifications</label></div><input id="wa-enabled" class="wa-switch" type="checkbox" role="switch" name="enabled" <?= setting('wa_notify_enabled')==='1'?'checked':'' ?>></div>
+   <div class="wa-recipients">
+    <?php for($i=0;$i<4;$i++): ?><label>Recipient <?= $i+1 ?><input name="recipients[]" type="tel" placeholder="+91" value="<?= h($nums[$i]??'') ?>"></label><?php endfor; ?>
+   </div>
+   <div class="wa-api">
+    <label>Phone Number ID<input name="phone_id" inputmode="numeric" value="<?= h(setting('wa_phone_id')) ?>"></label>
+    <label>Approved Template Name<input name="template" required value="<?= h(setting('wa_template','bliss_bites_new_order')) ?>"></label>
+    <label>Template Language<input name="language" required value="<?= h(setting('wa_language','en')) ?>"></label>
+    <label>Graph API Version<input name="version" required value="<?= h(setting('wa_api_version','v26.0')) ?>"></label>
+   </div>
+   <button class="btn wa-save" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/></svg> Save Settings</button>
+  </form>
  </section>
  <dialog class="wa-dialog" id="wa-reference-dialog"><div class="wa-dialog-top"><h2>Reference</h2><button class="wa-close" type="button" aria-label="Close">×</button></div><p id="wa-reference-meta"></p><div class="wa-ref-body" id="wa-reference-text"></div><button class="btn ghost sm" type="button" id="wa-copy-reference">Copy Reference</button></dialog>
 </div>
