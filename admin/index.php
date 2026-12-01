@@ -7,7 +7,6 @@ $counts = [
     'new'     => new_enquiry_count(),
     'menu'    => (int)q('SELECT COUNT(*) FROM menu_items')->fetchColumn(),
     'gallery' => (int)q('SELECT COUNT(*) FROM gallery')->fetchColumn(),
-    'stories' => (int)q('SELECT COUNT(*) FROM stories')->fetchColumn(),
 ];
 $latest = q('SELECT * FROM enquiries ORDER BY id DESC LIMIT 5')->fetchAll();
 $missingWa = wa_digits(setting('whatsapp_number')) === '';
@@ -23,7 +22,6 @@ admin_header('Dashboard', 'index.php');
   <a class="stat <?= $counts['new'] ? 'hot' : '' ?>" href="enquiries.php"><b><?= $counts['new'] ?></b><span>New enquiries</span></a>
   <a class="stat" href="menu.php"><b><?= $counts['menu'] ?></b><span>Menu items</span></a>
   <a class="stat" href="gallery.php"><b><?= $counts['gallery'] ?></b><span>Gallery photos</span></a>
-  <a class="stat" href="stories.php"><b><?= $counts['stories'] ?></b><span>Baking stories</span></a>
 </div>
 
 <section class="panel">
