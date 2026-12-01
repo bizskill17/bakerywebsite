@@ -55,9 +55,6 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
 .wa-page .wa-consent{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;line-height:1.6;margin:4px 0 16px}
 .wa-page .wa-consent input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--pink);cursor:pointer}
 .wa-save{min-width:180px}
-.wa-note{display:flex;align-items:flex-start;gap:10px;background:#fcecf2;border-radius:10px;padding:10px 14px;margin-top:14px;font-size:12px;line-height:1.6}
-.wa-note svg{color:var(--pink);width:19px;height:19px}
-.wa-note strong{color:var(--berry)}
 .wa-log-wrap{border:1px solid var(--line);border-radius:10px;overflow:auto}
 .wa-log{width:100%;border-collapse:collapse;font-size:13px}
 .wa-log th{background:#fbe4ed;color:var(--berry);text-align:left;font-weight:600;padding:10px 12px;white-space:nowrap}
@@ -78,12 +75,11 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
  <div class="wa-token <?= $tokenConfigured?'':'missing' ?>">
   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><?php if($tokenConfigured): ?><path d="m7 12 3 3 7-7"/><?php else: ?><path d="M12 7v6m0 3h.01"/><?php endif; ?></svg>
   <strong>API Token: <?= $tokenConfigured?'Configured':'Not configured' ?></strong>
-  <small>GitHub Actions secret WHATSAPP_TOKEN <?= $tokenConfigured?'is available on the server.':'must be configured.' ?></small>
  </div>
  <section class="panel">
-  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 3-2 .9-2.7-1.3-2 3.4 2.4 1.9v2.2l-2.4 1.9 2 3.4 2.7-1.3 2 .9.5 3h4l.5-3 2-.9 2.7 1.3 2-3.4-2.4-1.9v-2.2l2.4-1.9-2-3.4-2.7 1.3-2-.9-.5-3z"/></svg></span><div><h2>Notification Settings</h2><p>Configure WhatsApp order notifications and template details.</p></div></div>
+  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m10 3-.5 3-2 .9-2.7-1.3-2 3.4 2.4 1.9v2.2l-2.4 1.9 2 3.4 2.7-1.3 2 .9.5 3h4l.5-3 2-.9 2.7 1.3 2-3.4-2.4-1.9v-2.2l2.4-1.9-2-3.4-2.7 1.3-2-.9-.5-3z"/></svg></span><div><h2>Notification Settings</h2></div></div>
   <form method="post"><?= csrf_field() ?>
-   <div class="wa-toggle-row"><div><label for="wa-enabled">Enable Order Notifications</label><p>Send automated WhatsApp notifications for new orders.</p></div><input id="wa-enabled" class="wa-switch" type="checkbox" role="switch" name="enabled" <?= setting('wa_notify_enabled')==='1'?'checked':'' ?>></div>
+   <div class="wa-toggle-row"><div><label for="wa-enabled">Enable Order Notifications</label></div><input id="wa-enabled" class="wa-switch" type="checkbox" role="switch" name="enabled" <?= setting('wa_notify_enabled')==='1'?'checked':'' ?>></div>
    <div class="wa-recipients">
     <?php for($i=0;$i<4;$i++): ?><label>Recipient <?= $i+1 ?><input name="recipients[]" type="tel" placeholder="+91" value="<?= h($nums[$i]??'') ?>"></label><?php endfor; ?>
    </div>
@@ -96,11 +92,10 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
    <label class="wa-consent"><input type="checkbox" name="consent" required><span>I confirm all configured recipients consent to receive order notifications and are authorised to access order data.</span></label>
    <button class="btn wa-save" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/></svg> Save Settings</button>
   </form>
-  <div class="wa-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 11v6m0-10h.01"/></svg><span><strong>Note:</strong> Template requires five positional body variables: order ID, customer name, WhatsApp number, delivery date and item summary with total. Use an approved template with matching language.</span></div>
  </section>
  <section class="panel">
-  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><h2>Notification Log</h2><p>View the history and API response status of WhatsApp order notifications.</p></div></div>
-  <div class="wa-log-wrap"><table class="wa-log"><thead><tr><th>Order ID</th><th>Recipient</th><th>API Status</th><th>Reference / Error</th><th>Date &amp; Time</th></tr></thead><tbody>
+  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><h2>Notification Log</h2></div></div>
+  <div class="wa-log-wrap"><table class="wa-log"><thead><tr><th>Order ID</th><th>Recipient</th><th>API Status</th><th>Reference</th><th>Date &amp; Time</th></tr></thead><tbody>
   <?php foreach($logs as $row): ?><tr><td><?= h($row['order_id']) ?></td><td><?= h($row['recipient']) ?></td><td><span class="wa-status <?= $row['status']==='Accepted'?'accepted':'' ?>"><?= h($row['status']) ?></span></td><td><?= h($row['detail']) ?></td><td><?= h($row['created_at']) ?></td></tr><?php endforeach; ?>
   <?php if(!$logs): ?><tr><td colspan="5" class="wa-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H8l-5 3 1-6a8 8 0 0 1-1-5 9 8 0 0 1 18 0zM8 11h.01m4 0h.01m4 0h.01"/></svg><strong>No notifications yet</strong></td></tr><?php endif; ?>
   </tbody></table></div>
