@@ -31,7 +31,8 @@ if(!in_array($status,['Accepted','Failed'],true))$status='';
 $where=[];$params=[];
 if($search!==''){
  $term=ltrim($search,'#');
- if(ctype_digit($term)){ $where[]='(order_id=? OR recipient LIKE ?)';$params[]=$term;$params[]='%'.$term.'%'; }
+ if(ctype_digit($term) && (str_starts_with($search,'#') || strlen($term)<4)){ $where[]='order_id=?';$params[]=$term; }
+ elseif(ctype_digit($term)){ $where[]='(order_id=? OR recipient LIKE ?)';$params[]=$term;$params[]='%'.$term.'%'; }
  else {$where[]='recipient LIKE ?';$params[]='%'.$term.'%';}
 }
 if($status!==''){$where[]='status=?';$params[]=$status;}
@@ -156,9 +157,9 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
    </div>
   </div>
   <form method="get" action="whatsapp.php#notification-log" class="wa-filters">
-   <div class="wa-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input name="search" aria-label="Search notifications" placeholder="Search by Order ID or Recipient..." value="<?= h($search) ?>"></div>
-   <select name="status" aria-label="Filter API status" onchange="this.form.submit()"><option value="">All Statuses</option><?php foreach(['Accepted','Failed'] as $choice): ?><option value="<?= h($choice) ?>" <?= $status===$choice?'selected':'' ?>><?= h($choice) ?></option><?php endforeach; ?></select>
-   <button class="btn sm" type="submit">Search</button>
+   <div class="wa-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input type="search" name="search" aria-label="Search notifications" placeholder="Search by Order ID or Recipient..." value="<?= h($search) ?>"></div>
+   <select name="status" aria-label="Filter API status"><option value="">All Statuses</option><?php foreach(['Accepted','Failed'] as $choice): ?><option value="<?= h($choice) ?>" <?= $status===$choice?'selected':'' ?>><?= h($choice) ?></option><?php endforeach; ?></select>
+   <noscript><button class="btn sm" type="submit">Search</button></noscript>
    <?php if($search!==''||$status!==''): ?><a class="btn ghost sm" href="whatsapp.php#notification-log">Clear</a><?php endif; ?>
   </form>
   <div class="wa-log-wrap"><table class="wa-log"><thead><tr><th>Order ID</th><th>Recipient</th><th>API Status</th><th>Date &amp; Time</th><th>Reference</th></tr></thead>
@@ -199,6 +200,41 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
  <dialog class="wa-dialog" id="wa-reference-dialog"><div class="wa-dialog-top"><h2>Reference</h2><button class="wa-close" type="button" aria-label="Close">×</button></div><p id="wa-reference-meta"></p><div class="wa-ref-body" id="wa-reference-text"></div><button class="btn ghost sm" type="button" id="wa-copy-reference">Copy Reference</button></dialog>
 </div>
 <script>
-(()=>{const d=document.getElementById('wa-reference-dialog'),body=document.getElementById('wa-reference-text'),meta=document.getElementById('wa-reference-meta'),copy=document.getElementById('wa-copy-reference');document.querySelectorAll('.wa-view').forEach(b=>b.addEventListener('click',()=>{body.textContent=b.dataset.reference||'—';meta.textContent='Order #'+b.dataset.order+' · '+b.dataset.recipient+' · '+b.dataset.status;copy.textContent='Copy Reference';d.showModal()}));d.querySelector('.wa-close').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});copy.onclick=async()=>{try{await navigator.clipboard.writeText(body.textContent);copy.textContent='Copied'}catch(e){copy.textContent='Select text to copy'}}})();
+(()=>{const d=document.getElementById('wa-reference-dialog'),body=document.getElementById('wa-reference-text'),meta=document.getElementById('wa-reference-meta'),copy=document.getElementById('wa-copy-reference');document.getElementById('notification-log').addEventListener('click',e=>{const b=e.target.closest('.wa-view');if(!b)return;body.textContent=b.dataset.reference||'—';meta.textContent='Order #'+b.dataset.order+' · '+b.dataset.recipient+' · '+b.dataset.status;copy.textContent='Copy Reference';d.showModal()});d.querySelector('.wa-close').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});copy.onclick=async()=>{try{await navigator.clipboard.writeText(body.textContent);copy.textContent='Copied'}catch(e){copy.textContent='Select text to copy'}}})();
+</script>
+
+<script>
+(()=>{
+ const section=document.getElementById('notification-log'),form=section.querySelector('.wa-filters'),input=form.elements.search,status=form.elements.status;
+ let timer,controller,serial=0;
+ async function refresh(page=1){
+  clearTimeout(timer);
+  if(controller)controller.abort();
+  controller=new AbortController();
+  const seq=++serial;
+  const url=new URL(form.action,location.href);
+  url.search=new URLSearchParams({search:input.value.trim(),status:status.value,page:String(page)}).toString();
+  section.setAttribute('aria-busy','true');
+  try{
+   const response=await fetch(url,{signal:controller.signal,credentials:'same-origin',cache:'no-store'});
+   if(!response.ok)throw Error('Search failed');
+   const doc=new DOMParser().parseFromString(await response.text(),'text/html');
+   const table=doc.querySelector('#notification-log .wa-log-wrap'),pagination=doc.querySelector('#notification-log .wa-pagination');
+   if(!table||!pagination)throw Error('Search unavailable');
+   if(seq!==serial)return;
+   section.querySelector('.wa-log-wrap').replaceWith(table);
+   section.querySelector('.wa-pagination').replaceWith(pagination);
+   const oldClear=form.querySelector('a'),newClear=doc.querySelector('.wa-filters a');
+   if(oldClear)oldClear.remove();
+   if(newClear)form.append(newClear);
+   history.replaceState(history.state,'',url.pathname+url.search+location.hash);
+  }catch(e){if(e.name!=='AbortError'&&seq===serial){location.href=url.href;}}
+  finally{if(seq===serial)section.removeAttribute('aria-busy');}
+ }
+ input.addEventListener('input',()=>{clearTimeout(timer);if(controller)controller.abort();serial++;timer=setTimeout(()=>refresh(),250)});
+ status.addEventListener('change',()=>refresh());
+ form.addEventListener('submit',e=>{e.preventDefault();refresh()});
+ section.addEventListener('click',e=>{const a=e.target.closest('.wa-pagination a,.wa-filters a');if(!a)return;e.preventDefault();if(a.closest('.wa-filters')){input.value='';status.value='';refresh();input.focus()}else refresh(Number(new URL(a.href).searchParams.get('page'))||1)});
+})();
 </script>
 <?php admin_footer(); ?>
