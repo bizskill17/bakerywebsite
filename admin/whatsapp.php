@@ -24,7 +24,26 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  flash('WhatsApp settings saved.');redirect('whatsapp.php');
 }
 $nums=wa_notify_recipients();
-$logs=q('SELECT * FROM whatsapp_notifications ORDER BY id DESC LIMIT 100')->fetchAll();
+$stats=q("SELECT COUNT(*) AS total, COALESCE(SUM(CASE WHEN status='Accepted' THEN 1 ELSE 0 END),0) AS accepted, COALESCE(SUM(CASE WHEN status='Failed' THEN 1 ELSE 0 END),0) AS failed FROM whatsapp_notifications")->fetch();
+$search=trim(substr((string)($_GET['search']??''),0,100));
+$status=(string)($_GET['status']??'');
+if(!in_array($status,['Accepted','Failed'],true))$status='';
+$where=[];$params=[];
+if($search!==''){
+ $term=ltrim($search,'#');
+ if(ctype_digit($term)){ $where[]='(order_id=? OR recipient LIKE ?)';$params[]=$term;$params[]='%'.$term.'%'; }
+ else {$where[]='recipient LIKE ?';$params[]='%'.$term.'%';}
+}
+if($status!==''){$where[]='status=?';$params[]=$status;}
+$clause=$where?' WHERE '.implode(' AND ',$where):'';
+$filtered=(int)q('SELECT COUNT(*) FROM whatsapp_notifications'.$clause,$params)->fetchColumn();
+$perPage=25;$pages=max(1,(int)ceil($filtered/$perPage));
+$page=max(1,min($pages,(int)($_GET['page']??1)));
+$offset=($page-1)*$perPage;
+$logs=q('SELECT * FROM whatsapp_notifications'.$clause.' ORDER BY order_id DESC,id DESC LIMIT '.$perPage.' OFFSET '.$offset,$params)->fetchAll();
+$groups=[];
+foreach($logs as $row)$groups[(string)$row['order_id']][]=$row;
+$logUrl=fn(int $n)=>'whatsapp.php?'.http_build_query(['search'=>$search,'status'=>$status,'page'=>$n]).'#notification-log';
 admin_header('WhatsApp Notifications','whatsapp.php');
 $tokenConfigured=!empty(config()['whatsapp_token']);
 ?>
@@ -68,6 +87,63 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
 .wa-status.accepted{color:#247444}
 @media(max-width:1100px){.wa-api{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.wa-page .panel{padding:16px}.wa-token small{border-left:0;padding-left:0;width:100%}.wa-recipients,.wa-api{grid-template-columns:1fr;gap:12px}.wa-log{min-width:620px}.wa-save{width:100%}.wa-head h2{font-size:16px}}
+/* Compact settings and grouped notification report */
+.wa-page .panel{padding:16px 20px}
+.wa-head{margin-bottom:10px}
+.wa-toggle-row{padding:9px 0}
+.wa-recipients,.wa-api{gap:10px 18px;padding:10px 0}
+.wa-recipients{grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:0}
+.wa-page input:not([type=checkbox]),.wa-page select{height:36px;font-size:13px}
+.wa-log-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:14px}
+.wa-log-top .wa-head{margin:0}
+.wa-metrics{display:grid;grid-template-columns:repeat(3,minmax(120px,1fr));gap:10px;flex:1;max-width:720px}
+.wa-metric{display:flex;align-items:center;gap:10px;border:1px solid #f4d8e3;border-radius:11px;padding:9px 12px;background:#fff4f8;color:var(--berry)}
+.wa-metric .wa-icon{width:36px;height:36px;border-radius:50%;background:#f9dce9;color:inherit}
+.wa-metric span.wa-metric-label{display:block;font-size:12px;font-weight:500}
+.wa-metric b{display:block;font-size:24px;line-height:1.15;font-weight:600}
+.wa-metric.good{background:#edf8f0;border-color:#cde8d5;color:#206a38}
+.wa-metric.good .wa-icon{background:#d7efde}
+.wa-metric.bad{background:#fff0f2;border-color:#f5d3d9;color:#b61d3d}
+.wa-metric.bad .wa-icon{background:#fbd9e1}
+.wa-filters{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wa-search{position:relative;flex:1;min-width:0}
+.wa-search svg{position:absolute;left:11px;top:8px;width:19px;height:19px;color:var(--muted)}
+.wa-page .wa-search input{padding-left:36px}
+.wa-filters select{width:160px;flex:none}
+.wa-log-wrap{max-height:560px;scroll-margin-top:16px}
+.wa-log{border-collapse:separate;border-spacing:0;table-layout:fixed;min-width:620px}
+.wa-log th{position:sticky;top:0;z-index:2;padding:10px 12px}
+.wa-log th:nth-child(1){width:12%}
+.wa-log th:nth-child(2){width:24%}
+.wa-log th:nth-child(3){width:20%}
+.wa-log th:nth-child(4){width:28%}
+.wa-log th:nth-child(5){width:16%}
+.wa-log td{padding:8px 12px;font-variant-numeric:tabular-nums}
+.wa-log tbody tr:nth-child(even) td{background:#fdf8fa}
+.wa-log tbody tr.wa-group-start td{border-top:1.5px solid #e4b7c9}
+.wa-log td.wa-order{background:#fceaf1!important;color:var(--berry);font-weight:600;font-size:16px;text-align:center;border-right:1px solid var(--line)}
+.wa-log tbody td{border-right:1px solid var(--line)}
+.wa-log tbody td:last-child{border-right:0}
+.wa-log tbody td+td{border-left:0}
+.wa-log td:nth-child(4){min-width:0;overflow-wrap:normal}
+.wa-log th:last-child,.wa-log .wa-ref{text-align:center}
+.wa-log .wa-date{white-space:nowrap}
+.wa-status{display:inline-flex;align-items:center;gap:5px;border:1px solid #f4cbd4;border-radius:20px;padding:2px 9px;background:#fff0f2;font-size:12px}
+.wa-status.accepted{background:#e7f6eb;border-color:#c7e6cf}
+.wa-status svg{width:13px;height:13px}
+.wa-view{display:inline-flex;align-items:center;justify-content:center;gap:5px;background:white;color:var(--berry);border:1px solid var(--line);border-radius:18px;padding:3px 12px;font:inherit;font-size:12px;cursor:pointer}
+.wa-view:hover{background:var(--blush)}
+.wa-view svg{width:16px;height:16px}
+.wa-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.wa-pagination nav{display:flex;align-items:center;gap:8px}
+.wa-dialog{border:1px solid var(--line);border-radius:16px;padding:24px;width:min(560px,calc(100% - 32px));color:var(--ink);background:white;box-shadow:0 14px 60px #0003}
+.wa-dialog::backdrop{background:#25101970}
+.wa-dialog h2{margin:0;font-size:18px}
+.wa-dialog-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.wa-close{border:0;background:transparent;color:var(--berry);font-size:25px;cursor:pointer}
+.wa-ref-body{background:#fdf5f8;border:1px solid var(--line);border-radius:9px;padding:14px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:12px 0}
+@media(max-width:1100px){.wa-recipients{grid-template-columns:repeat(2,minmax(0,1fr))}.wa-metrics{max-width:none}}
+@media(max-width:600px){.wa-page .panel{padding:14px}.wa-recipients,.wa-api{grid-template-columns:1fr}.wa-metrics{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}.wa-metric{padding:8px;gap:4px;flex-direction:column;align-items:flex-start}.wa-metric span.wa-metric-label{font-size:10px}.wa-metric b{font-size:20px}.wa-metric .wa-icon{width:28px;height:28px}.wa-filters{flex-wrap:wrap}.wa-filters .wa-search{flex-basis:100%}.wa-filters select{flex:1}.wa-log-top{gap:10px}}
 </style>
 <div class="wa-page">
  <div class="wa-token <?= $tokenConfigured?'':'missing' ?>">
@@ -90,13 +166,39 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
    <button class="btn wa-save" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/></svg> Save Settings</button>
   </form>
  </section>
- <section class="panel">
-  <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><div><h2>Notification Log</h2></div></div>
-  <div class="wa-log-wrap"><table class="wa-log"><thead><tr><th>Order ID</th><th>Recipient</th><th>API Status</th><th>Reference</th><th>Date &amp; Time</th></tr></thead><tbody>
-  <?php foreach($logs as $row): ?><tr><td><?= h($row['order_id']) ?></td><td><?= h($row['recipient']) ?></td><td><span class="wa-status <?= $row['status']==='Accepted'?'accepted':'' ?>"><?= h($row['status']) ?></span></td><td><?= h($row['detail']) ?></td><td><?= h($row['created_at']) ?></td></tr><?php endforeach; ?>
-  <?php if(!$logs): ?><tr><td colspan="5" class="wa-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H8l-5 3 1-6a8 8 0 0 1-1-5 9 8 0 0 1 18 0zM8 11h.01m4 0h.01m4 0h.01"/></svg><strong>No notifications yet</strong></td></tr><?php endif; ?>
-  </tbody></table></div>
-  
+ <section class="panel" id="notification-log">
+  <div class="wa-log-top">
+   <div class="wa-head"><span class="wa-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><h2>Notification Log</h2></div>
+   <div class="wa-metrics">
+    <div class="wa-metric"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4 20-7zM11 13 22 2"/></svg></span><div><span class="wa-metric-label">Total Notifications</span><b><?= (int)$stats['total'] ?></b></div></div>
+    <div class="wa-metric good"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></span><div><span class="wa-metric-label">Accepted</span><b><?= (int)$stats['accepted'] ?></b></div></div>
+    <div class="wa-metric bad"><span class="wa-icon"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></span><div><span class="wa-metric-label">Failed</span><b><?= (int)$stats['failed'] ?></b></div></div>
+   </div>
+  </div>
+  <form method="get" action="whatsapp.php#notification-log" class="wa-filters">
+   <div class="wa-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="m15 15 6 6"/></svg><input name="search" aria-label="Search notifications" placeholder="Search by Order ID or Recipient..." value="<?= h($search) ?>"></div>
+   <select name="status" aria-label="Filter API status" onchange="this.form.submit()"><option value="">All Statuses</option><?php foreach(['Accepted','Failed'] as $choice): ?><option value="<?= h($choice) ?>" <?= $status===$choice?'selected':'' ?>><?= h($choice) ?></option><?php endforeach; ?></select>
+   <button class="btn sm" type="submit">Search</button>
+   <?php if($search!==''||$status!==''): ?><a class="btn ghost sm" href="whatsapp.php#notification-log">Clear</a><?php endif; ?>
+  </form>
+  <div class="wa-log-wrap"><table class="wa-log"><thead><tr><th>Order ID</th><th>Recipient</th><th>API Status</th><th>Date &amp; Time</th><th>Reference</th></tr></thead>
+  <?php foreach($groups as $order=>$rows): ?><tbody>
+  <?php foreach($rows as $i=>$row): $accepted=$row['status']==='Accepted';$ts=strtotime($row['created_at']); ?>
+   <tr class="<?= $i===0?'wa-group-start':'' ?>">
+    <?php if($i===0): ?><td class="wa-order" rowspan="<?= count($rows) ?>">#<?= h($order) ?></td><?php endif; ?>
+    <td><?= h($row['recipient']) ?></td>
+    <td><span class="wa-status <?= $accepted?'accepted':'' ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><?php if($accepted): ?><path d="m8 12 3 3 5-6"/><?php else: ?><path d="m9 9 6 6m0-6-6 6"/><?php endif; ?></svg><?= h($row['status']) ?></span></td>
+    <td class="wa-date"><?= h($ts!==false?date('d/m/Y H:i:s',$ts):$row['created_at']) ?></td>
+    <td class="wa-ref"><button type="button" class="wa-view" data-reference="<?= h($row['detail']) ?>" data-order="<?= h($order) ?>" data-recipient="<?= h($row['recipient']) ?>" data-status="<?= h($row['status']) ?>"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>View</button></td>
+   </tr>
+  <?php endforeach; ?></tbody><?php endforeach; ?>
+  <?php if(!$logs): ?><tbody><tr><td colspan="5" class="wa-empty"><strong><?= $filtered?'No records on this page':'No matching notifications' ?></strong></td></tr></tbody><?php endif; ?>
+  </table></div>
+  <div class="wa-pagination"><span><?= $filtered?($offset+1).'–'.min($offset+$perPage,$filtered).' of '.$filtered:'0' ?> Notifications</span><nav aria-label="Notification pages"><?php if($page>1): ?><a class="btn ghost sm" href="<?= h($logUrl($page-1)) ?>">Previous</a><?php endif; ?><span>Page <?= $page ?> of <?= $pages ?></span><?php if($page<$pages): ?><a class="btn ghost sm" href="<?= h($logUrl($page+1)) ?>">Next</a><?php endif; ?></nav></div>
  </section>
+ <dialog class="wa-dialog" id="wa-reference-dialog"><div class="wa-dialog-top"><h2>Reference</h2><button class="wa-close" type="button" aria-label="Close">×</button></div><p id="wa-reference-meta"></p><div class="wa-ref-body" id="wa-reference-text"></div><button class="btn ghost sm" type="button" id="wa-copy-reference">Copy Reference</button></dialog>
 </div>
+<script>
+(()=>{const d=document.getElementById('wa-reference-dialog'),body=document.getElementById('wa-reference-text'),meta=document.getElementById('wa-reference-meta'),copy=document.getElementById('wa-copy-reference');document.querySelectorAll('.wa-view').forEach(b=>b.addEventListener('click',()=>{body.textContent=b.dataset.reference||'—';meta.textContent='Order #'+b.dataset.order+' · '+b.dataset.recipient+' · '+b.dataset.status;copy.textContent='Copy Reference';d.showModal()}));d.querySelector('.wa-close').onclick=()=>d.close();d.addEventListener('click',e=>{if(e.target===d)d.close()});copy.onclick=async()=>{try{await navigator.clipboard.writeText(body.textContent);copy.textContent='Copied'}catch(e){copy.textContent='Select text to copy'}}})();
+</script>
 <?php admin_footer(); ?>
