@@ -99,7 +99,7 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
   <?php foreach($logs as $row): ?><tr><td><?= h($row['order_id']) ?></td><td><?= h($row['recipient']) ?></td><td><span class="wa-status <?= $row['status']==='Accepted'?'accepted':'' ?>"><?= h($row['status']) ?></span></td><td><?= h($row['detail']) ?></td><td><?= h($row['created_at']) ?></td></tr><?php endforeach; ?>
   <?php if(!$logs): ?><tr><td colspan="5" class="wa-empty"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11a9 8 0 0 1-9 8H8l-5 3 1-6a8 8 0 0 1-1-5 9 8 0 0 1 18 0zM8 11h.01m4 0h.01m4 0h.01"/></svg><strong>No notifications yet</strong></td></tr><?php endif; ?>
   </tbody></table></div>
-  <p class="wa-log-note">Accepted means Meta accepted the request; it does not confirm handset delivery.</p>
+  
  </section>
 </div>
 <?php admin_footer(); ?>
