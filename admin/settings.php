@@ -106,7 +106,7 @@ $descriptions=['Contact & links'=>'Manage how customers can contact and find you
   
   <section class="panel">
     <div class="ws-head"><div><h2>Order Form</h2></div></div>
-    <label class="ws-field"><span class="ws-label"><span><b>Order Form Status</b></span></span><select name="order_form_enabled"><option value="1" <?= $activeOrders?'selected':'' ?>>Active</option><option value="0" <?= !$activeOrders?'selected':'' ?>>Deactivated</option></select></label>
+    <label class="ws-field"><span class="ws-label"><span><b>Order Form Status</b></span></span><select name="order_form_enabled"><option value="1" <?= $activeOrders?'selected':'' ?>>Activate</option><option value="0" <?= !$activeOrders?'selected':'' ?>>Deactivate</option></select></label>
   </section>
   <?php foreach ($textFields as $groupName => $group): ?>
   <section class="panel">
