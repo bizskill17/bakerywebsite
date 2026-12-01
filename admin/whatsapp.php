@@ -18,7 +18,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  $phone=trim((string)($_POST['phone_id']??''));$template=trim((string)($_POST['template']??''));$lang=trim((string)($_POST['language']??''));$version=trim((string)($_POST['version']??''));
  $enable=isset($_POST['enabled']);
  if(count($nums)>4 || ($phone!==''&&!preg_match('/^[0-9]+$/D',$phone)) || !preg_match('/^[a-z0-9_]+$/D',$template) || !preg_match('/^[a-z]{2,3}(_[A-Z]{2})?$/D',$lang) || !preg_match('/^v[0-9]+\\.[0-9]+$/D',$version)){flash('Check API settings and recipient numbers.','error');redirect('whatsapp.php');}
- if($enable&&(!$nums||!$phone||empty(config()['whatsapp_token'])||!function_exists('curl_init')||!isset($_POST['consent']))){flash('Configure API credentials and confirm recipient consent before enabling.','error');redirect('whatsapp.php');}
+ if($enable&&(!$nums||!$phone||empty(config()['whatsapp_token'])||!function_exists('curl_init'))){flash('Configure API credentials and recipient numbers before enabling.','error');redirect('whatsapp.php');}
  $values=['wa_notify_recipients'=>json_encode($nums),'wa_phone_id'=>$phone,'wa_template'=>$template,'wa_language'=>$lang,'wa_api_version'=>$version,'wa_notify_enabled'=>$enable?'1':'0'];
  foreach($values as $k=>$v)save_setting($k,$v);
  flash('WhatsApp settings saved.');redirect('whatsapp.php');
@@ -52,8 +52,6 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
 .wa-api{grid-template-columns:repeat(4,minmax(0,1fr))}
 .wa-page label{margin:0;font-size:13px;font-weight:500}
 .wa-page input:not([type=checkbox]),.wa-page select{min-width:0;height:40px;border-radius:8px;padding:8px 12px;font-size:14px}
-.wa-page .wa-consent{display:flex;flex-direction:row;align-items:flex-start;gap:10px;font-weight:400;line-height:1.6;margin:4px 0 16px}
-.wa-page .wa-consent input{width:19px;height:19px;flex:none;margin:1px 0 0;accent-color:var(--pink);cursor:pointer}
 .wa-save{min-width:180px}
 .wa-log-wrap{border:1px solid var(--line);border-radius:10px;overflow:auto}
 .wa-log{width:100%;border-collapse:collapse;font-size:13px}
@@ -89,7 +87,6 @@ $tokenConfigured=!empty(config()['whatsapp_token']);
     <label>Template Language<input name="language" required value="<?= h(setting('wa_language','en')) ?>"></label>
     <label>Graph API Version<input name="version" required value="<?= h(setting('wa_api_version','v26.0')) ?>"></label>
    </div>
-   <label class="wa-consent"><input type="checkbox" name="consent" required><span>I confirm all configured recipients consent to receive order notifications and are authorised to access order data.</span></label>
    <button class="btn wa-save" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l4 4v14H3V3zM7 3v7h10V3M7 21v-7h10v7"/></svg> Save Settings</button>
   </form>
  </section>
